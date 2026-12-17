@@ -105,7 +105,7 @@
     iq_fajr: 25, iq_dhuhr: 20, iq_asr: 20, iq_maghrib: 10, iq_isha: 20, h24: false, theme: 'horizon', weather: true, league: 'ksa.1',
     adj_fajr: 0, adj_sunrise: 0, adj_dhuhr: 0, adj_asr: 0, adj_maghrib: 0, adj_isha: 0,
     zoom: 100, adhanScreen: true, sound: true, prayScreen: 0, // شاشة الصلاة مطفأة افتراضياً للبيت
-    fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true, nightMode: true,
+    fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true, nightMode: true, skyFx: true,
     news: 'أهلاً وسهلاً بكم\nلا تنسوا أذكار الصباح والمساء\nتقدرون تغيّرون هالتذكيرات من الجوال: اضغطوا OK في الريموت',
   };
 
@@ -147,6 +147,9 @@
 
   // ===== ملاءمة الشاشة =====
   // يمكن تحديد الحجم من الرابط نفسه: ...?zoom=80 (مفيد في متصفحات العرض مثل Fully Kiosk)
+  // تجربة الطقس من الرابط: ‎?wx=rain‎ أو storm أو cloudy أو partly أو clear
+  const URL_WX = new URLSearchParams(location.search).get('wx');
+  let wxCode = null;
   const URL_ZOOM = (() => { const z = parseInt(new URLSearchParams(location.search).get('zoom'), 10); return z >= 30 && z <= 150 ? z : 0; })();
   // zoom: حجم العرض بالنسبة المئوية لتعويض الشاشات اللي تكبّر الصورة (مثل بعض المتصفحات والتلفزيونات)
   function fit(zoom) {
@@ -321,7 +324,7 @@
     starsDrawn = true;
   }
   function updateSky(now, c) {
-    if (cfg.theme !== 'horizon') return;
+    if (cfg.theme !== 'horizon') { if (window.SkyFx) SkyFx.set({ on: false }); return; }
     if (!starsDrawn) drawStars();
     const st = $('stage'), base = dayStart(now);
     const m = d => (d - base) / 60000, t = m(now);
@@ -342,6 +345,15 @@
       el.style.left = (1780 - fr * 1640) + 'px';
       el.style.top = (H - 40 - Math.sin(Math.PI * fr) * (H - 220)) + 'px';
     };
+    if (window.SkyFx) {
+      const stars = a[2] + (b[2] - a[2]) * f;
+      const wk = URL_WX || SkyFx.kind(wxCode);
+      SkyFx.set({ on: !!cfg.skyFx, stars, day: 1 - Math.min(1, stars * 1.2), horizon: H, wx: wk });
+      // مع الغيم والمطر: النجوم والقمر يختفون خلف السحاب
+      const over = /cloudy|drizzle|rain|storm/.test(wk);
+      st.style.setProperty('--stars', (stars * (over ? .15 : 1)).toFixed(3));
+      st.dataset.over = over ? '1' : '';
+    }
     const sun = $('hzSun'), moon = $('hzMoon');
     if (t >= P.sunrise - 10 && t <= P.maghrib + 10) {
       arc((t - P.sunrise) / (P.maghrib - P.sunrise), sun);
@@ -432,14 +444,15 @@
   let weatherTimer = null;
   function loadWeather() {
     clearTimeout(weatherTimer);
-    if (!cfg.weather) { $('weather').hidden = true; return; }
+    if (!cfg.weather && cfg.theme !== 'horizon') { $('weather').hidden = true; return; }
     const c = CITIES[cfg.city] || CITIES[0];
     fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] + '&current=temperature_2m,weather_code')
       .then(r => r.json())
       .then(j => {
         $('temp').textContent = Math.round(j.current.temperature_2m);
         $('wdesc').textContent = WEATHER[j.current.weather_code] || '';
-        $('weather').hidden = false;
+        $('weather').hidden = !cfg.weather;
+        wxCode = j.current.weather_code;
       })
       .catch(() => { $('weather').hidden = true; });
     weatherTimer = setTimeout(loadWeather, 30 * 60 * 1000);
@@ -772,6 +785,7 @@
     fBgPrayer: { key: 'bgPrayer', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
     fAlerts: { key: 'alerts', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
     fNight: { key: 'nightMode', opts: [[true, 'تلقائي'], [false, 'إيقاف']] },
+    fSkyFx: { key: 'skyFx', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
     fWeather: { key: 'weather', opts: [[true, 'إظهار'], [false, 'إخفاء']] },
   };
   let draft = null, focusIdx = 0;

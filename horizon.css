@@ -46,6 +46,8 @@
 }
 .hz-moon { color: #F5E9C9; filter: drop-shadow(0 0 22px rgba(245,233,201,.55)); width: 84px; height: 84px; margin: -42px 0 0 -42px; }
 
+.hz-fx { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
 /* الأرض والأفق النجدي */
 .hz-land { position: absolute; left: 0; right: 0; top: calc(var(--horizon) - 200px); bottom: 0; }
 .hz-skyline { display: block; width: 1920px; height: 210px; }
@@ -164,3 +166,6 @@
 [data-theme="horizon"] .alert.adhan .a-title { color: #F2C27B; text-shadow: 0 0 60px rgba(242,194,123,.35); }
 [data-theme="horizon"] .panel { background: #0C1224; }
 [data-theme="horizon"] .gear { background: var(--glass); border-color: var(--glass-line); color: var(--color-ink); }
+
+#stage[data-over="1"] .hz-moon { opacity: .25 !important; }
+#stage[data-over="1"] .hz-sun { opacity: .35 !important; }
