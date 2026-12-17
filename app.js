@@ -657,7 +657,7 @@
     renderUpdNote();
     const vv = window.visualViewport;
     $('dbg').textContent = 'مقاس الصفحة: ' + innerWidth + '×' + innerHeight + (vv ? ' · ' + Math.round(vv.width) + '×' + Math.round(vv.height) + ' ×' + vv.scale.toFixed(2) : '') +
-      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 1.12';
+      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 1.13';
     $('settings').hidden = false;
     focusIdx = 0; setFocus();
   }
@@ -705,10 +705,17 @@
 
   // ===== دعم الماوس / مؤشر الريموت (مثل Fully Kiosk) =====
   // ضغطة على الشاشة الرئيسية تفتح الإعدادات
-  $('stage').addEventListener('click', e => {
-    if (!$('settings').hidden || e.target.closest('#settings')) return;
+  // نسمع للضغط على مستوى الصفحة كلها (حتى خارج حدود الشاشة) وبكل أنواعه
+  function tapOpen(e) {
+    if (!$('settings').hidden || (e.target.closest && e.target.closest('#settings'))) return;
+    if (e.cancelable) e.preventDefault();
     hideHint(); openSettings();
-  });
+  }
+  ['click', 'pointerup', 'touchend', 'mouseup'].forEach(t => document.addEventListener(t, tapOpen, true));
+  // فتح الإعدادات من الرابط: أضف ‎#settings‎ في آخره
+  function hashOpen() { if (/settings|اعدادات/.test(decodeURIComponent(location.hash)) && $('settings').hidden) openSettings(); }
+  window.addEventListener('hashchange', hashOpen);
+  setTimeout(hashOpen, 300);
   // ضغطة على خيار تغيّره: ◂ التالي، ▸ السابق، وباقي الصف = التالي
   document.querySelectorAll('#settings .row[data-kind="choice"]').forEach(row => {
     row.addEventListener('click', e => {
@@ -752,7 +759,8 @@
     const k = e.key;
     hideHint();
     if ($('settings').hidden) {
-      if (k === 'Enter' || k === 'ContextMenu' || k === 'm' || e.keyCode === 82) { e.preventDefault(); openSettings(); }
+      // أي زر غير الأسهم والرجوع يفتح الإعدادات (OK/Enter/Select/المنيو/الأرقام…)
+      if (!/^(Arrow|Escape|GoBack|BrowserBack|Back|Audio|Volume|Media|Channel)/.test(k) && e.keyCode !== 4) { e.preventDefault(); openSettings(); }
       return;
     }
     const f = focusables();
