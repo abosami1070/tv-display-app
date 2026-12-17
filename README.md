@@ -14,4 +14,4 @@ github.com/abosami1070/tv-display-app/raw/main/tv.apk
 
 4. اضغط **Go**، وبعد التنزيل اضغط **Install** (تثبيت).
 
-النسخة الحالية: 1.10
+النسخة الحالية: 1.11
