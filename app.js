@@ -102,7 +102,7 @@
 
   const DEFAULTS = {
     name: 'بيتنا', city: 0, iqama: true,
-    iq_fajr: 25, iq_dhuhr: 20, iq_asr: 20, iq_maghrib: 10, iq_isha: 20, h24: false, theme: 'dusk', weather: true, league: 'ksa.1',
+    iq_fajr: 25, iq_dhuhr: 20, iq_asr: 20, iq_maghrib: 10, iq_isha: 20, h24: false, theme: 'horizon', weather: true, league: 'ksa.1',
     adj_fajr: 0, adj_sunrise: 0, adj_dhuhr: 0, adj_asr: 0, adj_maghrib: 0, adj_isha: 0,
     zoom: 100, adhanScreen: true, sound: true, prayScreen: 0, // شاشة الصلاة مطفأة افتراضياً للبيت
     fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true, nightMode: true,
@@ -113,11 +113,18 @@
 
   // تحديث لمرة وحدة: الإصدارات الأولى كانت بقيم المسجد. نغيّر فقط ما بقي على قيمته القديمة
   function migrate(c) {
-    if (c.v >= 3) return c;
+    if (c.v === 3) {
+      // الإصدار 4: مظهر «أفق» الحي صار الأساسي
+      if (c.theme === 'dusk') c.theme = 'horizon';
+      c.v = 4;
+      try { localStorage.setItem('tvcfg', JSON.stringify(c)); } catch (e) { /* تجاهل */ }
+      return c;
+    }
+    if (c.v >= 4) return c;
     // الإصدار 3: الغروب النحاسي صار المظهر الأساسي بدل الداكن
     if (c.v === 2) {
-      if (c.theme === 'dark') c.theme = 'dusk';
-      c.v = 3;
+      if (c.theme === 'dark' || c.theme === 'dusk') c.theme = 'horizon';
+      c.v = 4;
       try { localStorage.setItem('tvcfg', JSON.stringify(c)); } catch (e) { /* تجاهل */ }
       return c;
     }
@@ -125,8 +132,8 @@
     if (c.name === 'مسجد الحي') c.name = DEFAULTS.name;
     if (c.news === OLD_NEWS) c.news = DEFAULTS.news;
     if (c.prayScreen === 10) c.prayScreen = 0;
-    if (c.theme === 'dark') c.theme = 'dusk';
-    c.v = 3;
+    if (c.theme === 'dark') c.theme = 'horizon';
+    c.v = 4;
     try { localStorage.setItem('tvcfg', JSON.stringify(c)); } catch (e) { /* تجاهل */ }
     return c;
   }
@@ -198,7 +205,7 @@
 
   function renderPrayers() {
     const box = $('prayers');
-    box.innerHTML = '';
+    box.innerHTML = '<div class="ptrack"><div class="pfill" id="pfill"><i></i></div></div>';
     cache.list.forEach(p => {
       const el = document.createElement('div');
       el.className = 'pcard' + (p.key === 'sunrise' ? ' dim' : '');
@@ -291,6 +298,72 @@
     } catch (e) { /* الجهاز ما يدعم الصوت */ }
   }
 
+  // ===== «أفق»: سماء تتغير مع وقت اليوم =====
+  const SKY = {
+    night: ['#050A1A', '#0B1430', '#18223F'], dawn: ['#18214D', '#463C6E', '#C47E68'],
+    rise: ['#35588F', '#8487A8', '#EDB283'], morn: ['#2A639F', '#6694C0', '#B9D1E2'],
+    day: ['#225D9B', '#548BBE', '#A2C5DE'], aft: ['#29598D', '#6788AE', '#D4B488'],
+    gold: ['#304A78', '#986C78', '#E99657'], set: ['#282A57', '#764866', '#DC6D45'],
+    dusk: ['#131A3F', '#372C57', '#71465A'],
+  };
+  const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+  const mix = (a, b, f) => { const x = hex(a), y = hex(b); return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(',') + ')'; };
+  let starsDrawn = false;
+  function drawStars() {
+    const cv = $('hzStars'); if (!cv || !cv.getContext) return;
+    const g = cv.getContext('2d'); let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 260; i++) {
+      const x = rnd() * 1920, y = Math.pow(rnd(), 1.4) * 700, r = rnd() < .08 ? 2.2 : .6 + rnd() * 1.1;
+      g.globalAlpha = .35 + rnd() * .65; g.fillStyle = rnd() < .15 ? '#FFE7B8' : '#FFFFFF';
+      g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+    }
+    starsDrawn = true;
+  }
+  function updateSky(now, c) {
+    if (cfg.theme !== 'horizon') return;
+    if (!starsDrawn) drawStars();
+    const st = $('stage'), base = dayStart(now);
+    const m = d => (d - base) / 60000, t = m(now);
+    const P = {}; c.list.forEach(p => { P[p.key] = m(p.time); });
+    const K = [[0, 'night', 1, 1], [P.fajr - 10, 'night', 1, 1], [P.fajr + 25, 'dawn', .35, .8], [P.sunrise, 'rise', 0, .3],
+      [P.sunrise + 60, 'morn', 0, .08], [P.dhuhr, 'day', 0, .08], [P.asr, 'aft', 0, .12], [P.maghrib - 35, 'gold', 0, .4],
+      [P.maghrib, 'set', .1, .85], [P.maghrib + 25, 'dusk', .55, 1], [P.isha + 10, 'night', 1, 1], [1440, 'night', 1, 1]];
+    let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++;
+    const a = K[i], b = K[i + 1], f = Math.min(1, Math.max(0, (t - a[0]) / ((b[0] - a[0]) || 1)));
+    ['top', 'mid', 'bot'].forEach((k, j) => st.style.setProperty('--sky-' + k, mix(SKY[a[1]][j], SKY[b[1]][j], f)));
+    st.style.setProperty('--stars', (a[2] + (b[2] - a[2]) * f).toFixed(3));
+    st.style.setProperty('--lit', (a[3] + (b[3] - a[3]) * f).toFixed(3));
+    // الشمس من الشروق للمغرب، والقمر من المغرب للفجر
+    const pr = $('prayers');
+    const H = st.classList.contains('night') || !pr.offsetHeight ? 1000 : pr.offsetTop;
+    st.style.setProperty('--horizon', H + 'px');
+    const arc = (fr, el) => {
+      el.style.left = (1780 - fr * 1640) + 'px';
+      el.style.top = (H - 40 - Math.sin(Math.PI * fr) * (H - 220)) + 'px';
+    };
+    const sun = $('hzSun'), moon = $('hzMoon');
+    if (t >= P.sunrise - 10 && t <= P.maghrib + 10) {
+      arc((t - P.sunrise) / (P.maghrib - P.sunrise), sun);
+      sun.style.opacity = 1; moon.style.opacity = 0;
+    } else {
+      const tt = t >= P.maghrib ? t - P.maghrib : t + 1440 - P.maghrib;
+      arc(Math.min(1, tt / (P.fajr + 1440 - P.maghrib)), moon);
+      moon.style.opacity = .95; sun.style.opacity = 0;
+    }
+  }
+  // خط اليوم: كم مشى الوقت بين الصلوات
+  function updateTrack(now, list) {
+    const fill = $('pfill'); if (!fill) return;
+    let pos = 0;
+    if (now >= list[list.length - 1].time) pos = 1;
+    else for (let i = 0; i < list.length - 1; i++) {
+      const a = list[i].time, b = list[i + 1].time;
+      if (now >= a && now < b) { pos = (i + (now - a) / (b - a)) / (list.length - 1); break; }
+    }
+    fill.style.width = (pos * 100).toFixed(2) + '%';
+  }
+
   // ===== التحديث كل ثانية =====
   let lastDay = '';
   function tick() {
@@ -334,6 +407,9 @@
       el.classList.toggle('passed', p.time <= now && !(iqamaFor && iqamaFor.p === p));
     });
 
+    updateTrack(now, c.list);
+    updateSky(now, c);
+
     const box = $('nextBox');
     if (iqamaFor) {
       box.classList.add('iqama');
@@ -370,12 +446,26 @@
   }
 
   // ===== شريط التذكيرات =====
+  let tickerRot = null;
   function renderTicker() {
     const items = cfg.news.split('\n').map(s => s.trim()).filter(Boolean);
     const el = $('tickerText');
     el.innerHTML = items.map(s => s.replace(/[<>&]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[ch])))
       .join('<span class="sep">◆</span>');
     el.parentElement.parentElement.style.visibility = items.length ? 'visible' : 'hidden';
+    clearInterval(tickerRot);
+    if (cfg.theme === 'horizon') {
+      // في «أفق»: تذكير واحد في كل مرة يتبدّل بهدوء
+      let i = 0;
+      const show = () => { el.textContent = items[i % items.length] || ''; };
+      el.classList.add('rot'); show();
+      if (items.length > 1) tickerRot = setInterval(() => {
+        el.classList.add('fade');
+        setTimeout(() => { i++; show(); el.classList.remove('fade'); }, 700);
+      }, 8000);
+      return;
+    }
+    el.classList.remove('rot', 'fade');
     requestAnimationFrame(() => {
       const track = el.parentElement.offsetWidth;
       const dist = track + el.offsetWidth;
@@ -672,7 +762,7 @@
     fIqIsha: { key: 'iq_isha', opts: MINUTES },
     fClock: { key: 'h24', opts: [[false, '12 ساعة'], [true, '24 ساعة']] },
     fZoom: { key: 'zoom', opts: Array.from({ length: 11 }, (_, i) => { const z = 60 + i * 5; return [z, z + '%' + (z === 100 ? ' (الأصلي)' : '')]; }) },
-    fTheme: { key: 'theme', opts: [['dark', 'داكن'], ['light', 'فاتح'], ['night', 'ليلي ذهبي'], ['teal', 'فيروزي'], ['dusk', 'غروب نحاسي']] },
+    fTheme: { key: 'theme', opts: [['horizon', 'أفق (سماء حية)'], ['dark', 'داكن'], ['light', 'فاتح'], ['night', 'ليلي ذهبي'], ['teal', 'فيروزي'], ['dusk', 'غروب نحاسي']] },
     fLeague: { key: 'league', opts: LEAGUES },
     fFav: { key: 'fav', opts: FAV_OPTS },
     fFav2: { key: 'fav2', opts: FAV_OPTS },

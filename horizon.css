@@ -1,0 +1,166 @@
+/* ===== مظهر «أفق»: سماء حية فوق أفق نجدي، والمعلومات على الأرض ===== */
+.hz, .ptrack { display: none; }
+
+:root[data-theme="horizon"] {
+  --color-primary: #F2C27B; --color-primary-hover: #E0AC5F; --color-primary-soft: rgba(242,194,123,.14);
+  --color-on-primary: #1D1408; --color-accent: #F2C27B;
+  --color-bg: #05080F; --color-surface: rgba(255,255,255,.06);
+  --color-ink: #F7F3EA; --color-ink-muted: rgba(247,243,234,.62); --color-line: rgba(255,255,255,.14);
+  --color-danger: #FF7A66; --alert-pray-ink: #6E6A60;
+  --glass: rgba(10,14,26,.55); --glass-line: rgba(255,255,255,.16);
+  color-scheme: dark;
+}
+[data-theme="horizon"] body { background: #05080F; }
+[data-theme="horizon"] #stage {
+  background: #05080F;
+  grid-template-rows: 110px minmax(0, 1fr) 200px 64px; gap: 20px;
+  padding: 40px 80px;
+  --horizon: 760px; --stars: 1; --lit: 1;
+  --sky-top: #050A1A; --sky-mid: #0B1430; --sky-bot: #18223F;
+}
+[data-theme="horizon"] #stage.has-scores { grid-template-rows: 110px minmax(0, 1fr) 180px 124px 64px; gap: 20px; }
+[data-theme="horizon"] .deco { display: none; }
+[data-theme="horizon"] #stage > *:not(.hz) { position: relative; z-index: 1; }
+[data-theme="horizon"] #stage > .alert, [data-theme="horizon"] #stage > .overlay { position: absolute; z-index: 10; }
+[data-theme="horizon"] #stage > .toast { position: absolute; z-index: 20; }
+[data-theme="horizon"] #stage > .hint { position: absolute; }
+[data-theme="horizon"] #stage > .gear { position: absolute; z-index: 30; }
+
+/* السماء */
+[data-theme="horizon"] .hz { display: block; position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.hz-sky {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-bot) calc(var(--horizon) - 10px), #05080F calc(var(--horizon) + 60px));
+  transition: background 2s linear;
+}
+/* ظل خفيف من فوق عشان النص يبان على السماء الفاتحة */
+.hz-sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.28), transparent 30%); }
+.hz-stars { position: absolute; left: 0; top: 0; width: 1920px; height: 760px; opacity: var(--stars); }
+@keyframes twinkle { from { filter: brightness(.8); } to { filter: brightness(1.15); } }
+.hz-sun, .hz-moon { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; transition: left 60s linear, top 60s linear, opacity 3s; }
+.hz-sun {
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #FFF8E4 0 30%, #FFD58A 42%, rgba(255,186,96,.45) 56%, rgba(255,160,80,0) 72%);
+  filter: blur(.4px);
+  box-shadow: 0 0 120px 40px rgba(255,196,120,.28);
+}
+.hz-moon { color: #F5E9C9; filter: drop-shadow(0 0 22px rgba(245,233,201,.55)); width: 84px; height: 84px; margin: -42px 0 0 -42px; }
+
+/* الأرض والأفق النجدي */
+.hz-land { position: absolute; left: 0; right: 0; top: calc(var(--horizon) - 200px); bottom: 0; }
+.hz-skyline { display: block; width: 1920px; height: 210px; }
+.hz-skyline .far { fill: #0F1626; opacity: .9; }
+.hz-skyline .near { fill: #070B14; }
+.hz-skyline .lit { fill: #F7B866; opacity: calc(var(--lit) * .9); filter: drop-shadow(0 0 6px rgba(255,170,80,.75)); transition: opacity 3s; }
+.hz-skyline .lit .d { opacity: .45; }
+.hz-skyline .lit .v { opacity: .22; }
+.hz-ground { position: absolute; left: 0; right: 0; top: 209px; bottom: 0; background: linear-gradient(180deg, #070B14 0%, #05080F 40%); }
+
+/* الرأس */
+[data-theme="horizon"] .top { align-items: flex-start; }
+[data-theme="horizon"] .place-name { font-size: 54px; font-weight: 800; letter-spacing: 0; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+[data-theme="horizon"] .place-city { font-size: 26px; color: var(--color-ink-muted); }
+[data-theme="horizon"] .dates { text-shadow: 0 2px 14px rgba(0,0,0,.4); }
+[data-theme="horizon"] .weekday { font-size: 34px; color: var(--color-primary); line-height: 1.3; }
+[data-theme="horizon"] .date-line { font-size: 27px; line-height: 1.45; }
+[data-theme="horizon"] .weather {
+  height: 110px; min-width: 170px; background: var(--glass); border: 1px solid var(--glass-line); border-radius: 22px;
+  backdrop-filter: blur(14px);
+}
+[data-theme="horizon"] .temp { font-size: 50px; }
+[data-theme="horizon"] .wdesc { font-size: 22px; }
+
+/* الوسط: ساعة خفيفة كبيرة، وبطاقة زجاجية للصلاة القادمة */
+[data-theme="horizon"] .middle { grid-template-columns: 1.25fr 1fr; gap: 60px; align-items: center; }
+[data-theme="horizon"] .clock-box { background: none; border: none; }
+[data-theme="horizon"] .clock { gap: 14px; text-shadow: 0 6px 40px rgba(0,0,0,.35); }
+[data-theme="horizon"] #hm, [data-theme="horizon"] #stage.has-scores #hm { font-size: 250px; font-weight: 300; letter-spacing: -4px; }
+[data-theme="horizon"] .sec, [data-theme="horizon"] #stage.has-scores .sec { font-size: 64px; font-weight: 300; color: var(--color-primary); }
+[data-theme="horizon"] .ampm { font-size: 46px; font-weight: 400; color: var(--color-ink-muted); }
+[data-theme="horizon"] #stage.has-scores #hm { font-size: 210px; }
+[data-theme="horizon"] .next-box {
+  justify-self: end; width: 100%; max-width: 640px; padding: 30px 40px; gap: 2px;
+  background: var(--glass); color: var(--color-ink); border: 1px solid var(--glass-line); border-radius: 32px;
+  backdrop-filter: blur(18px); box-shadow: 0 30px 80px rgba(0,0,0,.3);
+}
+[data-theme="horizon"] .next-box.iqama { background: rgba(242,194,123,.22); border-color: rgba(242,194,123,.6); }
+[data-theme="horizon"] .next-label, [data-theme="horizon"] #stage.has-scores .next-label { font-size: 26px; font-weight: 700; color: var(--color-primary); opacity: 1; }
+[data-theme="horizon"] .next-name, [data-theme="horizon"] #stage.has-scores .next-name { font-size: 76px; line-height: 1.25; }
+[data-theme="horizon"] .next-count, [data-theme="horizon"] #stage.has-scores .next-count { font-size: 78px; font-weight: 300; letter-spacing: 1px; }
+[data-theme="horizon"] .next-sub, [data-theme="horizon"] #stage.has-scores .next-sub { font-size: 24px; color: var(--color-ink-muted); opacity: 1; }
+[data-theme="horizon"] #stage.has-scores .next-box { padding: 22px 36px; }
+[data-theme="horizon"] #stage.has-scores .next-name { font-size: 64px; }
+[data-theme="horizon"] #stage.has-scores .next-count { font-size: 66px; }
+
+/* خط اليوم: الصلوات على خط واحد، والوقت يمشي عليه */
+[data-theme="horizon"] .prayers { position: relative; gap: 0; }
+[data-theme="horizon"] .ptrack {
+  display: block; position: absolute; top: 26px; height: 3px; border-radius: 2px;
+  inset-inline: calc(100% / 12); background: rgba(255,255,255,.14);
+}
+[data-theme="horizon"] .pfill {
+  position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 2px;
+  background: linear-gradient(to left, rgba(242,194,123,.35), #F2C27B); transition: width 1s linear;
+}
+[data-theme="horizon"] .pfill i {
+  position: absolute; inset-inline-end: -9px; top: -8px; width: 19px; height: 19px; border-radius: 50%;
+  background: #FFF3DC; box-shadow: 0 0 0 6px rgba(242,194,123,.25), 0 0 24px 6px rgba(242,194,123,.6);
+}
+[data-theme="horizon"] .pcard, [data-theme="horizon"] #stage .pcard {
+  background: none; border: none; border-radius: 0; justify-content: flex-start; padding-top: 52px; gap: 0; transform: none;
+}
+[data-theme="horizon"] .pcard::before {
+  content: ''; position: absolute; top: 19px; width: 17px; height: 17px; border-radius: 50%;
+  background: #0B1120; border: 2px solid rgba(255,255,255,.35);
+}
+[data-theme="horizon"] .pcard { position: relative; }
+[data-theme="horizon"] .pcard .pname, [data-theme="horizon"] #stage.has-scores .pcard .pname { font-size: 32px; font-weight: 700; color: var(--color-ink-muted); line-height: 1.5; }
+[data-theme="horizon"] .pcard .ptime, [data-theme="horizon"] #stage.has-scores .pcard .ptime { font-size: 54px; font-weight: 400; line-height: 1.15; }
+[data-theme="horizon"] .pcard .ptime small { font-size: 24px; font-weight: 400; }
+[data-theme="horizon"] .pcard .piqama { font-size: 22px; margin-top: 4px; }
+[data-theme="horizon"] .pcard.passed { opacity: .45; }
+[data-theme="horizon"] .pcard.passed::before { background: rgba(242,194,123,.7); border-color: transparent; }
+[data-theme="horizon"] .pcard.next { opacity: 1; }
+[data-theme="horizon"] .pcard.next::before { background: #F2C27B; border-color: #FFF3DC; box-shadow: 0 0 22px 6px rgba(242,194,123,.55); }
+[data-theme="horizon"] .pcard.next .pname { color: var(--color-primary); }
+[data-theme="horizon"] .pcard.next .ptime { font-weight: 800; }
+[data-theme="horizon"] .pcard.next .piqama { color: var(--color-ink); }
+
+/* المباريات: بطاقات زجاجية */
+[data-theme="horizon"] #stage.has-scores .scores { background: none; border: none; border-radius: 0; gap: 16px; }
+[data-theme="horizon"] .scores-badge {
+  background: var(--glass); color: var(--color-primary); border: 1px solid var(--glass-line); border-radius: 22px;
+  width: 210px; font-size: 25px;
+}
+[data-theme="horizon"] .scores-text { padding: 0; }
+[data-theme="horizon"] .m {
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: 22px; backdrop-filter: blur(12px);
+  font-size: 40px;
+}
+[data-theme="horizon"] .m.is-main { border: 2px solid #5FD3A0; background: rgba(61,187,138,.16); }
+[data-theme="horizon"] .m .tm.main { color: #7BE0B3; }
+[data-theme="horizon"] .m.is-fav { border-color: rgba(242,194,123,.7); }
+[data-theme="horizon"] .m .sc { color: var(--color-ink); }
+
+/* التذكيرات: سطر واحد هادئ يتبدّل */
+[data-theme="horizon"] .ticker { background: none; border: none; border-radius: 0; align-items: center; gap: 22px; }
+[data-theme="horizon"] .ticker-badge {
+  background: none; color: var(--color-primary); padding: 0 0 0 22px; font-size: 26px;
+  border-inline-end: 2px solid rgba(242,194,123,.5); height: 40px;
+}
+.ticker-text.rot { position: static; animation: none; transform: none; font-size: 32px; font-weight: 400; line-height: 64px; transition: opacity .7s; color: var(--color-ink); }
+.ticker-text.rot.fade { opacity: 0; }
+[data-theme="horizon"] .ticker-track { display: flex; align-items: center; }
+
+/* الوضع الليلي في «أفق»: السماء والساعة بس */
+[data-theme="horizon"] #stage.night, [data-theme="horizon"] #stage.night.has-scores { grid-template-rows: 110px minmax(0, 1fr); filter: none; }
+[data-theme="horizon"] #stage.night > *:not(.hz) { opacity: .82; }
+[data-theme="horizon"] #stage.night #hm { font-size: 280px; }
+
+/* شاشة الأذان */
+[data-theme="horizon"] .alert.adhan {
+  background: radial-gradient(1200px 700px at 50% 35%, #2A2F5E 0%, #0B1024 60%, #05080F 100%); color: #F7F3EA;
+}
+[data-theme="horizon"] .alert.adhan .a-title { color: #F2C27B; text-shadow: 0 0 60px rgba(242,194,123,.35); }
+[data-theme="horizon"] .panel { background: #0C1224; }
+[data-theme="horizon"] .gear { background: var(--glass); border-color: var(--glass-line); color: var(--color-ink); }
