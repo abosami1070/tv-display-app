@@ -9,7 +9,7 @@
 3. افتح Downloader واكتب الرابط:
 
 ```
-abosami1070.github.io/tv-display-app/tv.apk
+github.com/abosami1070/tv-display-app/raw/main/tv.apk
 ```
 
 4. اضغط **Go**، وبعد التنزيل اضغط **Install** (تثبيت).
