@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة المعلومات</title>
+<meta name="claude:search" content="شاشة معلومات عربية لتلفزيون البيت تعرض الساعة والتاريخ الهجري والميلادي ومواقيت الصلاة بطريقة أم القرى مع عدّاد للصلاة القادمة وإقامة مسجد الحي، وشاشة تنبيه عند الأذان، وشريط تذكيرات عائلية، والطقس ونتائج المباريات. تُدار بالريموت أو من الجوال برمز QR.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+</head>
+<body>
+<div id="stage">
+  <div class="deco" aria-hidden="true"><svg class="lantern l1" viewBox="0 0 100 330">
+<defs><radialGradient id="lgl1" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#FFF1C4"/><stop offset=".45" stop-color="#F7B84B"/><stop offset="1" stop-color="#9A5A12"/></radialGradient></defs>
+<line x1="50" y1="0" x2="50" y2="80" stroke="#C9A45C" stroke-width="2"/>
+<circle cx="50" cy="88" r="8" fill="none" stroke="#C9A45C" stroke-width="3"/>
+<path d="M22 132 L50 96 L78 132 Z" fill="#B8893E"/>
+<rect x="18" y="130" width="64" height="8" rx="3" fill="#D9B062"/>
+<path d="M22 138 L78 138 L84 226 L16 226 Z" fill="url(#lgl1)"/>
+<path d="M22 138 L16 226 M41 138 L39 226 M59 138 L61 226 M78 138 L84 226" stroke="#8A5E22" stroke-width="3"/>
+<path d="M16 182 L84 182" stroke="#8A5E22" stroke-width="2" opacity=".7"/>
+<rect x="12" y="224" width="76" height="9" rx="3" fill="#D9B062"/>
+<path d="M22 233 L78 233 L62 258 L38 258 Z" fill="#B8893E"/>
+<circle cx="50" cy="266" r="6" fill="#D9B062"/>
+</svg><svg class="lantern l2" viewBox="0 0 100 330">
+<defs><radialGradient id="lgl2" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#FFF1C4"/><stop offset=".45" stop-color="#F7B84B"/><stop offset="1" stop-color="#9A5A12"/></radialGradient></defs>
+<line x1="50" y1="0" x2="50" y2="80" stroke="#C9A45C" stroke-width="2"/>
+<circle cx="50" cy="88" r="8" fill="none" stroke="#C9A45C" stroke-width="3"/>
+<path d="M22 132 L50 96 L78 132 Z" fill="#B8893E"/>
+<rect x="18" y="130" width="64" height="8" rx="3" fill="#D9B062"/>
+<path d="M22 138 L78 138 L84 226 L16 226 Z" fill="url(#lgl2)"/>
+<path d="M22 138 L16 226 M41 138 L39 226 M59 138 L61 226 M78 138 L84 226" stroke="#8A5E22" stroke-width="3"/>
+<path d="M16 182 L84 182" stroke="#8A5E22" stroke-width="2" opacity=".7"/>
+<rect x="12" y="224" width="76" height="9" rx="3" fill="#D9B062"/>
+<path d="M22 233 L78 233 L62 258 L38 258 Z" fill="#B8893E"/>
+<circle cx="50" cy="266" r="6" fill="#D9B062"/>
+</svg><svg class="crescent" viewBox="0 0 100 100"><defs><mask id="cm"><rect width="100" height="100" fill="#fff"/><circle cx="64" cy="40" r="38" fill="#000"/></mask></defs><circle cx="48" cy="52" r="40" fill="currentColor" mask="url(#cm)"/></svg><svg class="skyline" viewBox="0 0 900 260" preserveAspectRatio="xMidYMax meet" fill="currentColor"><rect x="0" y="240" width="900" height="20"/><rect x="95.0" y="190" width="150" height="70"/><path d="M110,190 C110,138.25 155.0,134.8 170,121.0 C185.0,134.8 230,138.25 230,190 Z"/><rect x="168.5" y="107.0" width="3" height="14"/><circle cx="170" cy="105.0" r="3.5"/><path d="M99.0,190 C99.0,174.475 112.5,173.44 117.0,169.3 C121.5,173.44 135.0,174.475 135.0,190 Z"/><rect x="115.5" y="155.3" width="3" height="14"/><circle cx="117.0" cy="153.3" r="3.5"/><path d="M205.0,190 C205.0,174.475 218.5,173.44 223.0,169.3 C227.5,173.44 241.0,174.475 241.0,190 Z"/><rect x="221.5" y="155.3" width="3" height="14"/><circle cx="223.0" cy="153.3" r="3.5"/><rect x="365.0" y="190" width="230" height="70"/><path d="M395,190 C395,116.68750000000001 458.75,111.80000000000001 480,92.25000000000001 C501.25,111.80000000000001 565,116.68750000000001 565,190 Z"/><rect x="478.5" y="78.25000000000001" width="3" height="14"/><circle cx="480" cy="76.25000000000001" r="3.5"/><path d="M369.0,190 C369.0,174.475 382.5,173.44 387.0,169.3 C391.5,173.44 405.0,174.475 405.0,190 Z"/><rect x="385.5" y="155.3" width="3" height="14"/><circle cx="387.0" cy="153.3" r="3.5"/><path d="M555.0,190 C555.0,174.475 568.5,173.44 573.0,169.3 C577.5,173.44 591.0,174.475 591.0,190 Z"/><rect x="571.5" y="155.3" width="3" height="14"/><circle cx="573.0" cy="153.3" r="3.5"/><rect x="700.0" y="190" width="120" height="70"/><path d="M710,190 C710,146.875 747.5,144.0 760,132.5 C772.5,144.0 810,146.875 810,190 Z"/><rect x="758.5" y="118.5" width="3" height="14"/><circle cx="760" cy="116.5" r="3.5"/><path d="M704.0,190 C704.0,174.475 717.5,173.44 722.0,169.3 C726.5,173.44 740.0,174.475 740.0,190 Z"/><rect x="720.5" y="155.3" width="3" height="14"/><circle cx="722.0" cy="153.3" r="3.5"/><path d="M780.0,190 C780.0,174.475 793.5,173.44 798.0,169.3 C802.5,173.44 816.0,174.475 816.0,190 Z"/><rect x="796.5" y="155.3" width="3" height="14"/><circle cx="798.0" cy="153.3" r="3.5"/><rect x="52.0" y="70" width="16" height="170"/><rect x="47.0" y="117.6" width="26" height="6"/><rect x="48.0" y="70" width="24" height="6"/><path d="M50.0,70 L60,32 L70.0,70 Z"/><rect x="59" y="20" width="2" height="12"/><rect x="292.0" y="90" width="16" height="150"/><rect x="287.0" y="132.0" width="26" height="6"/><rect x="288.0" y="90" width="24" height="6"/><path d="M290.0,90 L300,52 L310.0,90 Z"/><rect x="299" y="40" width="2" height="12"/><rect x="352.0" y="30" width="16" height="210"/><rect x="347.0" y="88.80000000000001" width="26" height="6"/><rect x="348.0" y="30" width="24" height="6"/><path d="M350.0,30 L360,-8 L370.0,30 Z"/><rect x="359" y="-20" width="2" height="12"/><rect x="592.0" y="30" width="16" height="210"/><rect x="587.0" y="88.80000000000001" width="26" height="6"/><rect x="588.0" y="30" width="24" height="6"/><path d="M590.0,30 L600,-8 L610.0,30 Z"/><rect x="599" y="-20" width="2" height="12"/><rect x="652.0" y="90" width="16" height="150"/><rect x="647.0" y="132.0" width="26" height="6"/><rect x="648.0" y="90" width="24" height="6"/><path d="M650.0,90 L660,52 L670.0,90 Z"/><rect x="659" y="40" width="2" height="12"/><rect x="872.0" y="100" width="16" height="140"/><rect x="867.0" y="139.2" width="26" height="6"/><rect x="868.0" y="100" width="24" height="6"/><path d="M870.0,100 L880,62 L890.0,100 Z"/><rect x="879" y="50" width="2" height="12"/></svg><div class="arch arch-r"></div><div class="arch arch-l"></div></div>
+
+  <header class="top">
+    <div class="place">
+      <div class="place-name" id="placeName">بيتنا</div>
+      <div class="place-city" id="placeCity">الرياض</div>
+    </div>
+    <div class="dates">
+      <div class="weekday" id="weekday">—</div>
+      <div class="date-line"><span id="hijri">—</span></div>
+      <div class="date-line muted"><span id="greg">—</span></div>
+    </div>
+    <div class="weather" id="weather" hidden>
+      <div class="temp"><span id="temp">--</span><small>°</small></div>
+      <div class="wdesc" id="wdesc"></div>
+    </div>
+  </header>
+
+  <main class="middle">
+    <section class="clock-box">
+      <div class="clock"><span id="hm">--:--</span><span class="sec" id="sec">--</span><span class="ampm" id="ampm"></span></div>
+    </section>
+    <section class="next-box" id="nextBox">
+      <div class="next-label" id="nextLabel">الصلاة القادمة</div>
+      <div class="next-name" id="nextName">—</div>
+      <div class="next-count" id="nextCount" dir="ltr">--:--:--</div>
+      <div class="next-sub" id="nextSub"></div>
+    </section>
+  </main>
+
+  <section class="prayers" id="prayers"></section>
+
+  <section class="scores">
+    <div class="scores-badge" id="scoresBadge">المباريات</div>
+    <div class="scores-track"><div class="scores-text" id="scoresText"></div></div>
+  </section>
+
+  <footer class="ticker">
+    <div class="ticker-badge">تذكيرات</div>
+    <div class="ticker-track"><div class="ticker-text" id="tickerText"></div></div>
+  </footer>
+
+  <div class="alert" id="alert" hidden></div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <div class="hint" id="hint">اضغط زر <b>OK</b> في الريموت لفتح الإعدادات</div>
+
+  <!-- الإعدادات -->
+  <div class="overlay" id="settings" hidden>
+    <div class="panel">
+      <h2>الإعدادات</h2>
+      <p class="panel-help">تنقّل بالأسهم ▲▼، وغيّر الخيار بالأسهم ◀ ▶، واضغط OK للكتابة أو التأكيد. زر الرجوع يغلق بدون حفظ.</p>
+
+      <div class="remote-box" id="remoteBox">
+        <div class="qr" id="qr"></div>
+        <div class="remote-info">
+          <h3>عدّل التذكيرات من جوالك</h3>
+          <p class="r-on">وصّل جوالك بنفس شبكة الواي فاي، وامسح الرمز بالكاميرا أو افتح هذا العنوان:</p>
+          <div class="addr r-on" dir="ltr" id="rAddr"></div>
+          <p class="r-on">الرمز السري: <b class="pin" dir="ltr" id="rPin"></b></p>
+          <p class="r-off" id="rMsg"></p>
+        </div>
+      </div>
+
+      <div class="row" data-kind="text">
+        <label for="fName">اسم المكان</label>
+        <input id="fName" type="text" maxlength="40">
+      </div>
+      <div class="row" data-kind="choice" id="fCity" tabindex="0">
+        <label>المدينة</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <h3 class="sec-title">تعديل المواقيت لتطابق مسجد الحي</h3>
+      <div class="row" data-kind="choice" id="fAdjFajr" tabindex="0">
+        <label>وقت الفجر</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fAdjSunrise" tabindex="0">
+        <label>وقت الشروق</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fAdjDhuhr" tabindex="0">
+        <label>وقت الظهر</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fAdjAsr" tabindex="0">
+        <label>وقت العصر</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fAdjMaghrib" tabindex="0">
+        <label>وقت المغرب</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fAdjIsha" tabindex="0">
+        <label>وقت العشاء</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <h3 class="sec-title">الإقامة في مسجد الحي</h3>
+      <div class="row" data-kind="choice" id="fIqama" tabindex="0">
+        <label>عرض وقت الإقامة</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row iq-row" data-kind="choice" id="fIqFajr" tabindex="0">
+        <label>إقامة الفجر بعد الأذان</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row iq-row" data-kind="choice" id="fIqDhuhr" tabindex="0">
+        <label>إقامة الظهر بعد الأذان</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row iq-row" data-kind="choice" id="fIqAsr" tabindex="0">
+        <label>إقامة العصر بعد الأذان</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row iq-row" data-kind="choice" id="fIqMaghrib" tabindex="0">
+        <label>إقامة المغرب بعد الأذان</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row iq-row" data-kind="choice" id="fIqIsha" tabindex="0">
+        <label>إقامة العشاء بعد الأذان</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <h3 class="sec-title">الأذان والصلاة</h3>
+      <div class="row" data-kind="choice" id="fAdhan" tabindex="0">
+        <label>شاشة الأذان (3 دقائق)</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fSound" tabindex="0">
+        <label>صوت عند الأذان</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fPray" tabindex="0">
+        <label>شاشة «الصلاة قائمة» بعد الإقامة</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fBgPrayer" tabindex="0">
+        <label>تنبيه الأذان والإقامة في زاوية الشاشة وأنت تشاهد شيئاً آخر</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <h3 class="sec-title">العرض</h3>
+      <div class="row" data-kind="choice" id="fClock" tabindex="0">
+        <label>نظام الساعة</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fTheme" tabindex="0">
+        <label>المظهر</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fLeague" tabindex="0">
+        <label>نتائج المباريات (تحتاج إنترنت)</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <h3 class="sec-title">فرقك المفضلة (نتائجها على الشاشة، وتنبيهاتها حتى وأنت تشاهد شيئاً آخر)</h3>
+      <div class="row" data-kind="choice" id="fFav" tabindex="0">
+        <label>فريقك الأساسي (يظهر بالأخضر)</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fFav2" tabindex="0">
+        <label>فريق مفضل 2</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fFav3" tabindex="0">
+        <label>فريق مفضل 3</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fFav4" tabindex="0">
+        <label>فريق مفضل 4</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fFav5" tabindex="0">
+        <label>فريق مفضل 5</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fAlerts" tabindex="0">
+        <label>تنبيه الأهداف والبطاقات الحمراء ونهاية الشوط والمباراة لكل فرقك</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <p class="alerts-note" id="alertsNote"></p>
+      <div class="actions inline-actions"><button class="btn" id="btnTest">عرض تنبيه تجريبي</button></div>
+      <h3 class="sec-title">تحديث التطبيق</h3>
+      <p class="alerts-note" id="updNote">النسخة الحالية: —</p>
+      <div class="actions inline-actions"><button class="btn" id="btnUpdate">تحديث التطبيق</button></div>
+      <h3 class="sec-title">أخرى</h3>
+      <div class="row" data-kind="choice" id="fWeather" tabindex="0">
+        <label>الطقس (يحتاج إنترنت)</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="text">
+        <label for="fNews">التذكيرات (كل تذكير في سطر)</label>
+        <textarea id="fNews" rows="3"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="btnSave">حفظ</button>
+        <button class="btn" id="btnCancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="praytimes.js"></script>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

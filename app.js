@@ -1,0 +1,774 @@
+(function () {
+  'use strict';
+
+  // ===== البيانات الثابتة =====
+  const CITIES = [
+    ['الرياض', 24.7136, 46.6753], ['مكة المكرمة', 21.3891, 39.8579], ['المدينة المنورة', 24.5247, 39.5692],
+    ['جدة', 21.4858, 39.1925], ['الدمام', 26.4207, 50.0888], ['الخبر', 26.2172, 50.1971],
+    ['الأحساء', 25.3830, 49.5860], ['الجبيل', 27.0000, 49.6583], ['الطائف', 21.2703, 40.4158],
+    ['ينبع', 24.0890, 38.0637], ['تبوك', 28.3835, 36.5662], ['أبها', 18.2164, 42.5053],
+    ['خميس مشيط', 18.3000, 42.7333], ['الباحة', 20.0129, 41.4677], ['جازان', 16.8892, 42.5511],
+    ['نجران', 17.4933, 44.1277], ['بريدة', 26.3260, 43.9750], ['عنيزة', 26.0840, 43.9940],
+    ['حائل', 27.5114, 41.7208], ['سكاكا', 29.9697, 40.2064], ['عرعر', 30.9753, 41.0381],
+  ];
+  const PRAYERS = [
+    { key: 'fajr', name: 'الفجر', iqama: 25 },
+    { key: 'sunrise', name: 'الشروق', iqama: 0 },
+    { key: 'dhuhr', name: 'الظهر', iqama: 20 },
+    { key: 'asr', name: 'العصر', iqama: 20 },
+    { key: 'maghrib', name: 'المغرب', iqama: 10 },
+    { key: 'isha', name: 'العشاء', iqama: 20 },
+  ];
+  // ===== المباريات (من خدمة نتائج ESPN المجانية) =====
+  const LEAGUES = [
+    ['', 'إخفاء'],
+    ['ksa.1', 'دوري روشن السعودي'],
+    ['ksa.kings.cup', 'كأس الملك'],
+    ['afc.champions', 'دوري أبطال آسيا للنخبة'],
+    ['uefa.champions', 'دوري أبطال أوروبا'],
+    ['eng.1', 'الدوري الإنجليزي'],
+    ['esp.1', 'الدوري الإسباني'],
+  ];
+  // أسماء الأندية السعودية بالعربي (الخدمة ترجعها بالإنجليزي)
+  const TEAMS_AR = {
+    'hilal': 'الهلال', 'nassr': 'النصر', 'ittihad': 'الاتحاد', 'ahli': 'الأهلي', 'shabab': 'الشباب',
+    'ettifaq': 'الاتفاق', 'taawoun': 'التعاون', 'taawon': 'التعاون', 'fateh': 'الفتح', 'fayha': 'الفيحاء',
+    'raed': 'الرائد', 'khaleej': 'الخليج', 'riyadh': 'الرياض', 'okhdood': 'الأخدود', 'akhdoud': 'الأخدود',
+    'damac': 'ضمك', 'damak': 'ضمك', 'kholood': 'الخلود', 'qadsiah': 'القادسية', 'qadisiyah': 'القادسية',
+    'qadsia': 'القادسية', 'orobah': 'العروبة', 'urooba': 'العروبة', 'wehda': 'الوحدة', 'wahda': 'الوحدة',
+    'hazem': 'الحزم', 'hazm': 'الحزم', 'najma': 'النجمة', 'neom': 'نيوم', 'abha': 'أبها', 'tai': 'الطائي',
+    'faisaly': 'الفيصلي', 'jabalain': 'الجبلين', 'batin': 'الباطن', 'jeddah': 'جدة', 'ula': 'العلا', 'diriyah': 'الدرعية',
+  };
+  // أسماء الأندية بالعربي حسب رقم النادي في خدمة النتائج (أدق من مطابقة الاسم)
+  const TEAMS_BY_ID = {
+    83: 'برشلونة', 85: 'سيلتا فيغو', 86: 'ريال مدريد', 87: 'راسينغ سانتاندير', 88: 'إسبانيول',
+    89: 'ريال سوسيداد', 90: 'ديبورتيفو لاكورونيا', 93: 'أتلتيك بلباو', 94: 'فالنسيا', 96: 'ألافيس',
+    97: 'أوساسونا', 99: 'ملقة', 101: 'رايو فايكانو', 102: 'فياريال', 104: 'روما', 110: 'إنتر ميلان',
+    114: 'نابولي', 124: 'بوروسيا دورتموند', 132: 'بايرن ميونخ', 134: 'شتوتغارت', 142: 'فينورد', 148: 'آيندهوفن',
+    160: 'باريس سان جيرمان', 166: 'ليل', 175: 'لانس', 243: 'إشبيلية', 244: 'ريال بيتيس', 306: 'هال سيتي',
+    331: 'برايتون', 337: 'برينتفورد', 349: 'بورنموث', 357: 'ليدز يونايتد', 359: 'آرسنال', 360: 'مانشستر يونايتد',
+    361: 'نيوكاسل يونايتد', 362: 'أستون فيلا', 363: 'تشيلسي', 364: 'ليفربول', 366: 'سندرلاند', 367: 'توتنهام',
+    368: 'إيفرتون', 370: 'فولهام', 373: 'إبسويتش تاون', 382: 'مانشستر سيتي', 384: 'كريستال بالاس',
+    388: 'كوفنتري سيتي', 393: 'نوتنغهام فورست', 432: 'غلطة سراي', 436: 'فنربخشة', 437: 'بورتو',
+    493: 'شاختار دونيتسك', 494: 'سلافيا براغ', 510: 'فايكنغ', 521: 'سلوفان براتيسلافا', 570: 'كلوب بروج',
+    790: 'شباب الأهلي', 793: 'الشباب', 817: 'النصر', 887: 'أيك أثينا', 929: 'الهلال', 1068: 'أتلتيكو مدريد',
+    1538: 'ليفانتي', 2052: 'بكين غوان', 2250: 'سبورتينغ لشبونة', 2276: 'الاتحاد', 2572: 'كومو', 2922: 'خيتافي',
+    2980: 'بودو غليمت', 3751: 'إلتشي', 4411: 'لاسك لينز', 5323: 'نيوكاسل جيتس', 7102: 'غامبا أوساكا',
+    7115: 'كاشيما أنتلرز', 7119: 'جيونبك هيونداي', 7123: 'باختاكور', 7128: 'العين', 7129: 'الغرافة',
+    7135: 'السد', 7138: 'بوريرام يونايتد', 7476: 'كاشيوا ريسول', 7477: 'فيسيل كوبي', 7525: 'استقلال طهران',
+    7530: 'نفتشي فرغانة', 8346: 'الأهلي', 8363: 'الاتفاق', 8365: 'الوصل', 9693: 'بوهانغ ستيلرز',
+    11420: 'لايبزيغ', 13033: 'الفتح', 15107: 'تراكتور', 15515: 'شنغهاي بورت', 17689: 'جوهور دار التعظيم',
+    17757: 'بورت', 17760: 'راتشابوري', 18459: 'التعاون', 20912: 'القوة الجوية', 21361: 'كيوتو سانغا',
+    21446: 'الفيصلي', 21575: 'الشمال', 21827: 'الفيحاء', 21828: 'ضمك', 21829: 'الخليج', 21830: 'العدالة',
+    21831: 'الطائي', 21833: 'أبها', 21834: 'الرائد', 21835: 'الوحدة', 21922: 'صباح', 21964: 'الحزم',
+    21965: 'الرياض', 21966: 'الأخدود', 22021: 'جدة', 22022: 'القادسية', 22023: 'النجمة', 22024: 'الجبلين',
+    22028: 'الخلود', 22029: 'العروبة', 22279: 'البكيرية', 130899: 'نيوم', 130901: 'الزلفي',
+    131375: 'كونغ آن هانوي', 131746: 'الدرعية', 131747: 'العلا', 131748: 'الأنوار', 133171: 'دايجون هانا سيتيزن',
+  };
+  // أندية معروفة قد تصعد أو تشارك لاحقاً ولم تكن في القوائم الحالية (مطابقة كاملة للاسم الإنجليزي)
+  const NAMES_AR = {
+    'west ham united': 'وست هام يونايتد', 'west ham': 'وست هام يونايتد', 'wolverhampton wanderers': 'وولفرهامبتون',
+    'wolves': 'وولفرهامبتون', 'burnley': 'بيرنلي', 'leicester city': 'ليستر سيتي', 'leicester': 'ليستر سيتي',
+    'southampton': 'ساوثهامبتون', 'sheffield united': 'شيفيلد يونايتد', 'girona': 'جيرونا', 'mallorca': 'مايوركا',
+    'las palmas': 'لاس بالماس', 'real valladolid': 'بلد الوليد', 'valladolid': 'بلد الوليد', 'leganés': 'ليغانيس',
+    'real oviedo': 'ريال أوفييدو', 'oviedo': 'ريال أوفييدو', 'cádiz': 'قادش', 'granada': 'غرناطة', 'almería': 'ألميريا',
+    'juventus': 'يوفنتوس', 'ac milan': 'ميلان', 'atalanta': 'أتالانتا', 'lazio': 'لاتسيو', 'bayer leverkusen': 'باير ليفركوزن',
+    'eintracht frankfurt': 'آينتراخت فرانكفورت', 'benfica': 'بنفيكا', 'ajax amsterdam': 'أياكس', 'ajax': 'أياكس',
+    'monaco': 'موناكو', 'as monaco': 'موناكو', 'marseille': 'مارسيليا', 'celtic': 'سلتيك', 'olympiacos': 'أولمبياكوس',
+    'fc copenhagen': 'كوبنهاغن', 'qarabag': 'قره باغ', 'al duhail': 'الدحيل', 'al-duhail': 'الدحيل', 'al rayyan': 'الريان',
+    'al-rayyan': 'الريان', 'al sharjah': 'الشارقة', 'sharjah': 'الشارقة', 'ulsan hd': 'أولسان', 'yokohama f. marinos': 'يوكوهاما مارينوس',
+    'kawasaki frontale': 'كاواساكي فرونتالي', 'shanghai shenhai': 'شنغهاي شينهوا', 'persepolis': 'برسبوليس',
+  };
+  // الترتيب: رقم النادي، ثم الاسم الإنجليزي الكامل، ثم مطابقة الأندية السعودية، وإلا يبقى الاسم كما هو
+  function teamAr(team) {
+    if (TEAMS_BY_ID[team.id]) return TEAMS_BY_ID[team.id];
+    for (const nm of [team.displayName, team.shortDisplayName]) {
+      const k = (nm || '').toLowerCase().trim();
+      if (NAMES_AR[k]) return NAMES_AR[k];
+    }
+    return saudiAr(team.shortDisplayName || team.displayName);
+  }
+  function saudiAr(name) {
+    const n = (name || '').toLowerCase().replace(/^(al|al-)\s*/, '').replace(/\b(fc|sc|club|saudi)\b/g, '').replace(/[^a-z]/g, '');
+    for (const k in TEAMS_AR) if (n === k || n.startsWith(k)) return TEAMS_AR[k];
+    return name;
+  }
+
+  const WEATHER = {
+    0: 'صحو', 1: 'صحو غالباً', 2: 'غائم جزئياً', 3: 'غائم', 45: 'ضباب', 48: 'ضباب',
+    51: 'رذاذ', 53: 'رذاذ', 55: 'رذاذ', 61: 'مطر خفيف', 63: 'مطر', 65: 'مطر غزير',
+    80: 'زخات مطر', 81: 'زخات مطر', 82: 'زخات غزيرة', 95: 'عواصف رعدية', 96: 'عواصف رعدية', 99: 'عواصف رعدية',
+  };
+
+  const DEFAULTS = {
+    name: 'بيتنا', city: 0, iqama: true,
+    iq_fajr: 25, iq_dhuhr: 20, iq_asr: 20, iq_maghrib: 10, iq_isha: 20, h24: false, theme: 'dusk', weather: true, league: 'ksa.1',
+    adj_fajr: 0, adj_sunrise: 0, adj_dhuhr: 0, adj_asr: 0, adj_maghrib: 0, adj_isha: 0,
+    adhanScreen: true, sound: true, prayScreen: 0, // شاشة الصلاة مطفأة افتراضياً للبيت
+    fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true,
+    news: 'أهلاً وسهلاً بكم\nلا تنسوا أذكار الصباح والمساء\nتقدرون تغيّرون هالتذكيرات من الجوال: اضغطوا OK في الريموت',
+  };
+
+  let cfg = migrate(load());
+
+  // تحديث لمرة وحدة: الإصدارات الأولى كانت بقيم المسجد. نغيّر فقط ما بقي على قيمته القديمة
+  function migrate(c) {
+    if (c.v >= 3) return c;
+    // الإصدار 3: الغروب النحاسي صار المظهر الأساسي بدل الداكن
+    if (c.v === 2) {
+      if (c.theme === 'dark') c.theme = 'dusk';
+      c.v = 3;
+      try { localStorage.setItem('tvcfg', JSON.stringify(c)); } catch (e) { /* تجاهل */ }
+      return c;
+    }
+    const OLD_NEWS = 'أهلاً وسهلاً بكم\nنرجو إغلاق الجوال عند دخول المسجد\nحلقة تحفيظ القرآن يومياً بعد صلاة العصر';
+    if (c.name === 'مسجد الحي') c.name = DEFAULTS.name;
+    if (c.news === OLD_NEWS) c.news = DEFAULTS.news;
+    if (c.prayScreen === 10) c.prayScreen = 0;
+    if (c.theme === 'dark') c.theme = 'dusk';
+    c.v = 3;
+    try { localStorage.setItem('tvcfg', JSON.stringify(c)); } catch (e) { /* تجاهل */ }
+    return c;
+  }
+  const $ = id => document.getElementById(id);
+
+  function load() {
+    try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('tvcfg') || '{}')); }
+    catch (e) { return Object.assign({}, DEFAULTS); }
+  }
+  function save() { localStorage.setItem('tvcfg', JSON.stringify(cfg)); }
+
+  // ===== ملاءمة الشاشة =====
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.documentElement.style.setProperty('--scale', s);
+  }
+  addEventListener('resize', fit); fit();
+
+  // ===== التنسيق =====
+  const fmtWeekday = new Intl.DateTimeFormat('ar-SA-u-nu-latn', { weekday: 'long' });
+  const fmtGreg = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+  const fmtHijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+  const fmtHijriMonth = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' });
+  const pad = n => String(n).padStart(2, '0');
+
+  function hmParts(h, m) {
+    if (cfg.h24) return { t: pad(h) + ':' + pad(m), ap: '' };
+    const ap = h < 12 ? 'ص' : 'م';
+    const hh = h % 12 || 12;
+    return { t: hh + ':' + pad(m), ap };
+  }
+
+  // ===== مواقيت الصلاة =====
+  let cache = { day: '', list: null, tomorrowFajr: null };
+
+  function toDate(base, hours) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    return new Date(d.getTime() + Math.round(hours * 60) * 60000);
+  }
+  function isRamadan(d) { return parseInt(fmtHijriMonth.format(d), 10) === 9; }
+
+  function prayerList(now) {
+    const dayKey = now.toDateString() + '|' + cfg.city;
+    if (cache.day === dayKey) return cache;
+    const c = CITIES[cfg.city] || CITIES[0];
+    const t = PrayTimes.compute(now, c[1], c[2], { ramadan: isRamadan(now) });
+    const friday = now.getDay() === 5;
+    const list = PRAYERS.map(p => ({
+      key: p.key,
+      name: p.key === 'dhuhr' && friday ? 'الجمعة' : p.name,
+      iqama: p.iqama ? (cfg['iq_' + p.key] || p.iqama) : 0,
+      time: toDate(now, t[p.key] + (cfg['adj_' + p.key] || 0) / 60),
+    }));
+    const tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
+    const tt = PrayTimes.compute(tom, c[1], c[2], { ramadan: isRamadan(tom) });
+    cache = { day: dayKey, list, tomorrowFajr: toDate(tom, tt.fajr + (cfg.adj_fajr || 0) / 60) };
+    renderPrayers();
+    return cache;
+  }
+
+  function renderPrayers() {
+    const box = $('prayers');
+    box.innerHTML = '';
+    cache.list.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'pcard' + (p.key === 'sunrise' ? ' dim' : '');
+      el.id = 'p-' + p.key;
+      const hp = hmParts(p.time.getHours(), p.time.getMinutes());
+      let iq = '';
+      if (cfg.iqama && p.key === 'dhuhr' && p.time.getDay() === 5) {
+        iq = '<div class="piqama">الخطبة بعد الأذان</div>';
+      } else if (cfg.iqama && p.iqama) {
+        const it = new Date(p.time.getTime() + p.iqama * 60000);
+        const ip = hmParts(it.getHours(), it.getMinutes());
+        iq = '<div class="piqama">الإقامة ' + ip.t + ' ' + ip.ap + '</div>';
+      } else if (cfg.iqama) {
+        iq = '<div class="piqama">&nbsp;</div>';
+      }
+      el.innerHTML = '<div class="pname">' + p.name + '</div>' +
+        '<div class="ptime">' + hp.t + (hp.ap ? '<small>' + hp.ap + '</small>' : '') + '</div>' + iq;
+      box.appendChild(el);
+    });
+  }
+
+  function countdown(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
+  }
+
+  // ===== شاشة الأذان وشاشة الصلاة =====
+  const ADHAN_MS = 3 * 60000;      // مدة شاشة الأذان
+  const FRIDAY_MS = 45 * 60000;    // مدة شاشة خطبة وصلاة الجمعة من وقت الأذان
+  const isFridayDhuhr = p => p.key === 'dhuhr' && p.time.getDay() === 5;
+
+  function phaseOf(now, list) {
+    for (const p of list) {
+      if (p.key === 'sunrise') continue;
+      const a = p.time.getTime(), iqEnd = a + p.iqama * 60000, fri = isFridayDhuhr(p);
+      if (cfg.adhanScreen && now >= a && now < a + ADHAN_MS && (fri || now < iqEnd))
+        return { type: 'adhan', p, iqEnd, fri, start: a };
+      if (fri && cfg.prayScreen && now >= a + ADHAN_MS && now < a + FRIDAY_MS)
+        return { type: 'friday', p };
+      if (!fri && cfg.prayScreen && now >= iqEnd && now < iqEnd + cfg.prayScreen * 60000)
+        return { type: 'pray', p };
+    }
+    return null;
+  }
+
+  let alertKey = '', soundKey = '';
+  function showAlert(ph, now) {
+    const el = $('alert');
+    if (!ph) { if (alertKey) { el.hidden = true; alertKey = ''; } return; }
+    const key = ph.type + ph.p.key;
+    if (key !== alertKey) {
+      alertKey = key;
+      el.hidden = false;
+      el.className = 'alert ' + (ph.type === 'adhan' ? 'adhan' : 'pray');
+      if (ph.type === 'adhan') {
+        el.innerHTML = '<div class="a-sub">حان الآن وقت أذان</div><div class="a-title">صلاة ' + ph.p.name + '</div>' +
+          '<div class="a-iq" id="aIq"></div><div class="a-clock" id="aClock"></div>';
+      } else if (ph.type === 'friday') {
+        el.innerHTML = '<div class="a-title">صلاة الجمعة</div><div class="a-sub">بدأت خطبة الجمعة في المسجد</div><div class="a-clock" id="aClock"></div>';
+      } else {
+        el.innerHTML = '<div class="a-title">الصلاة قائمة</div><div class="a-sub">أقيمت الصلاة في المسجد</div><div class="a-clock" id="aClock"></div>';
+      }
+    }
+    if (ph.type === 'adhan') {
+      $('aIq').textContent = ph.fri ? 'الخطبة بعد الأذان' : 'الإقامة بعد ' + countdown(ph.iqEnd - now).slice(3);
+      // التنبيه الصوتي مرة وحدة عند بداية الأذان فقط
+      const sk = now.toDateString() + ph.p.key;
+      if (cfg.sound && soundKey !== sk && now - ph.start < 15000) { soundKey = sk; chime(); }
+    }
+    const hp = hmParts(now.getHours(), now.getMinutes());
+    $('aClock').textContent = hp.t + ' ' + hp.ap;
+  }
+
+  // نغمة تنبيه هادئة (ثلاث نغمات) بدون ملفات صوت
+  let audioCtx = null;
+  function chime() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      [784, 659, 523].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        const t0 = audioCtx.currentTime + i * 0.9;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(0.35, t0 + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 1.6);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(t0); o.stop(t0 + 1.7);
+      });
+    } catch (e) { /* الجهاز ما يدعم الصوت */ }
+  }
+
+  // ===== التحديث كل ثانية =====
+  let lastDay = '';
+  function tick() {
+    const now = new Date();
+    const hp = hmParts(now.getHours(), now.getMinutes());
+    $('hm').textContent = hp.t;
+    $('sec').textContent = pad(now.getSeconds());
+    $('ampm').textContent = hp.ap;
+
+    const dk = now.toDateString();
+    if (dk !== lastDay) {
+      lastDay = dk;
+      $('weekday').textContent = fmtWeekday.format(now);
+      $('hijri').textContent = fmtHijri.format(now);
+      $('greg').textContent = fmtGreg.format(now);
+    }
+
+    const c = prayerList(now);
+    // هل نحن في وقت الإقامة؟
+    let iqamaFor = null;
+    if (cfg.iqama) {
+      for (const p of c.list) {
+        if (!p.iqama || isFridayDhuhr(p)) continue;
+        const end = p.time.getTime() + p.iqama * 60000;
+        if (now >= p.time && now < end) { iqamaFor = { p, end }; break; }
+      }
+    }
+    let next = c.list.find(p => p.time > now);
+    const nextName = next ? next.name : 'الفجر';
+    const nextTime = next ? next.time : c.tomorrowFajr;
+
+    c.list.forEach(p => {
+      const el = $('p-' + p.key);
+      if (!el) return;
+      el.classList.toggle('next', next === p || (iqamaFor && iqamaFor.p === p));
+      el.classList.toggle('passed', p.time <= now && !(iqamaFor && iqamaFor.p === p));
+    });
+
+    const box = $('nextBox');
+    if (iqamaFor) {
+      box.classList.add('iqama');
+      $('nextLabel').textContent = 'الإقامة بعد';
+      $('nextName').textContent = 'صلاة ' + iqamaFor.p.name;
+      $('nextCount').textContent = countdown(iqamaFor.end - now).slice(3);
+      $('nextSub').textContent = 'إقامة الصلاة في المسجد';
+    } else {
+      box.classList.remove('iqama');
+      $('nextLabel').textContent = next && next.key === 'sunrise' ? 'الشروق بعد' : 'الصلاة القادمة';
+      $('nextName').textContent = nextName;
+      $('nextCount').textContent = countdown(nextTime - now);
+      const np = hmParts(nextTime.getHours(), nextTime.getMinutes());
+      $('nextSub').textContent = 'عند ' + np.t + ' ' + np.ap;
+    }
+    showAlert(phaseOf(now, c.list), now);
+  }
+
+  // ===== الطقس (اختياري) =====
+  let weatherTimer = null;
+  function loadWeather() {
+    clearTimeout(weatherTimer);
+    if (!cfg.weather) { $('weather').hidden = true; return; }
+    const c = CITIES[cfg.city] || CITIES[0];
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] + '&current=temperature_2m,weather_code')
+      .then(r => r.json())
+      .then(j => {
+        $('temp').textContent = Math.round(j.current.temperature_2m);
+        $('wdesc').textContent = WEATHER[j.current.weather_code] || '';
+        $('weather').hidden = false;
+      })
+      .catch(() => { $('weather').hidden = true; });
+    weatherTimer = setTimeout(loadWeather, 30 * 60 * 1000);
+  }
+
+  // ===== شريط التذكيرات =====
+  function renderTicker() {
+    const items = cfg.news.split('\n').map(s => s.trim()).filter(Boolean);
+    const el = $('tickerText');
+    el.innerHTML = items.map(s => s.replace(/[<>&]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[ch])))
+      .join('<span class="sep">◆</span>');
+    el.parentElement.parentElement.style.visibility = items.length ? 'visible' : 'hidden';
+    requestAnimationFrame(() => {
+      const track = el.parentElement.offsetWidth;
+      const dist = track + el.offsetWidth;
+      el.style.setProperty('--track', track + 'px');
+      el.style.setProperty('--dur', Math.max(12, dist / 120) + 's');
+      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    });
+  }
+
+  // ===== نتائج المباريات =====
+  let scoresTimer = null;
+  const esc = s => String(s).replace(/[<>&"']/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  function showScores(list) {
+    const stage = $('stage');
+    if (!list || !list.length) { stage.classList.remove('has-scores'); return; }
+    stage.classList.add('has-scores');
+    const lg = LEAGUES.find(l => l[0] === cfg.league);
+    const mixed = list.some(m => m.lg !== cfg.league);
+    $('scoresBadge').textContent = !mixed && lg ? lg[1] : cfg.league ? 'مباريات اليوم' : 'مباريات فرقك';
+    const rank = { in: 0, pre: 1, post: 2 };
+    // الأساسي أولاً، ثم بقية المفضلة، ثم المباشر فالقادم فالمنتهي
+    list.sort((a, b) => (b.main - a.main) || (b.fav - a.fav) || rank[a.state] - rank[b.state] || a.date - b.date);
+    const logo = u => /^https:\/\/[a-z0-9.]*espncdn\.com\//.test(u || '') ? '<img class="logo" src="' + esc(u) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '';
+    const tm = (name, id) => '<span class="tm' + (id === String(cfg.fav) && cfg.fav ? ' main' : favIds().map(String).includes(id) ? ' fav' : '') + '">' + esc(name) + '</span>';
+    const html = list.map(m => {
+      let st;
+      if (m.state === 'in') st = '<span class="st live"><i></i>' + esc(m.half ? 'استراحة' : m.clock) + '</span>';
+      else if (m.state === 'pre') {
+        const t = hmParts(m.date.getHours(), m.date.getMinutes());
+        st = '<span class="st">' + (m.postponed ? 'مؤجلة' : t.t + ' ' + t.ap) + '</span>';
+      } else st = '<span class="st done">انتهت</span>';
+      const score = m.state === 'pre' ? '<b class="vs">×</b>'
+        : '<b>' + esc(m.hs) + '</b><b class="dash">-</b><b>' + esc(m.as) + '</b>';
+      return '<span class="m' + (m.state === 'in' ? ' is-live' : '') + (m.main ? ' is-main' : m.fav ? ' is-fav' : '') + '">' +
+        logo(m.homeLogo) + tm(m.home, m.homeId) + '<span class="sc">' + score + '</span>' + tm(m.away, m.awayId) + logo(m.awayLogo) + st + '</span>';
+    }).join('');
+    const el = $('scoresText');
+    el.innerHTML = html;
+    requestAnimationFrame(() => {
+      const track = el.parentElement.offsetWidth;
+      // إذا المباريات أعرض من الشريط تتحرك، وإلا تثبت
+      if (el.offsetWidth > track) {
+        el.classList.add('moving');
+        el.style.setProperty('--track', track + 'px');
+        el.style.setProperty('--dur', Math.max(15, (track + el.offsetWidth) / 100) + 's');
+      } else el.classList.remove('moving');
+    });
+  }
+
+  // مباريات اليوم: كل مباريات البطولة المختارة، ومباريات فرقك المفضلة من كل البطولات
+  function loadScores() {
+    clearTimeout(scoresTimer);
+    const favs = favIds().map(String);
+    const leagues = favs.length ? LEAGUES.map(l => l[0]).filter(Boolean) : (cfg.league ? [cfg.league] : []);
+    if (!leagues.length) { showScores(null); return; }
+    const d = new Date();
+    const ymd = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    Promise.all(leagues.map(lg =>
+      fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + lg + '/scoreboard?dates=' + ymd)
+        .then(r => r.json()).then(j => ({ lg, j })).catch(() => null)))
+      .then(res => {
+        if (res.every(r => !r)) throw new Error('offline');
+        const seen = new Set(), list = [];
+        res.forEach(r => {
+          if (!r) return;
+          (r.j.events || []).forEach(ev => {
+            const c = ev.competitions[0];
+            const h = c.competitors.find(x => x.homeAway === 'home') || c.competitors[0];
+            const a = c.competitors.find(x => x.homeAway === 'away') || c.competitors[1];
+            const st = ev.status.type;
+            const m = {
+              lg: r.lg,
+              home: teamAr(h.team), away: teamAr(a.team), homeId: h.team.id, awayId: a.team.id,
+              homeLogo: h.team.logo, awayLogo: a.team.logo,
+              main: !!cfg.fav && (h.team.id === String(cfg.fav) || a.team.id === String(cfg.fav)),
+              fav: favs.includes(h.team.id) || favs.includes(a.team.id),
+              hs: h.score, as: a.score, state: st.state, date: new Date(ev.date),
+              clock: ev.status.displayClock, half: st.name === 'STATUS_HALFTIME',
+              postponed: st.name === 'STATUS_POSTPONED',
+            };
+            if (seen.has(ev.id) || m.date.toDateString() !== d.toDateString()) return; // مباريات اليوم فقط
+            if (r.lg !== cfg.league && !m.fav) return;
+            seen.add(ev.id); list.push(m);
+          });
+        });
+        showScores(list);
+        // كل دقيقة أثناء المباريات، وإلا كل 10 دقائق
+        scoresTimer = setTimeout(loadScores, list.some(m => m.state === 'in') ? 60000 : 600000);
+      })
+      .catch(() => { showScores(null); scoresTimer = setTimeout(loadScores, 300000); });
+  }
+
+  function applyAll() {
+    document.documentElement.dataset.theme = cfg.theme;
+    $('placeName').textContent = cfg.name || ' ';
+    $('placeCity').textContent = (CITIES[cfg.city] || CITIES[0])[0];
+    cache.day = '';
+    renderTicker();
+    loadWeather();
+    loadScores();
+    tick();
+    syncBridge();
+    syncWatcher();
+  }
+
+  // ===== تنبيهات المباريات في الخلفية =====
+  const FAV_KEYS = ['fav', 'fav2', 'fav3', 'fav4', 'fav5'];
+  // كل الفرق المفضلة بدون تكرار، والأساسي أولها
+  function favIds(c) {
+    c = c || cfg;
+    const out = [];
+    FAV_KEYS.forEach(k => { const v = c[k]; if (v && TEAMS_BY_ID[v] && !out.includes(v)) out.push(v); });
+    return out;
+  }
+  // أيام رمضان للسنة الجاية (بالتقويم الميلادي) حتى تحسب الخدمة العشاء صح بدون الواجهة
+  let ramadanCache = { day: '', list: [] };
+  function ramadanDays() {
+    const now = new Date();
+    const key = now.toDateString();
+    if (ramadanCache.day === key) return ramadanCache.list;
+    const list = [];
+    for (let i = 0; i < 400; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12);
+      if (isRamadan(d)) list.push(d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()));
+    }
+    ramadanCache = { day: key, list };
+    return list;
+  }
+  function syncWatcher() {
+    if (!hasBridge() || !TvBridge.setWatcher) return;
+    const c = CITIES[cfg.city] || CITIES[0];
+    const adj = {}, iq = {};
+    PKEYS.forEach(k => { adj[k] = cfg['adj_' + k] || 0; });
+    IQ_KEYS.forEach(k => { iq[k] = cfg['iq_' + k] || 0; });
+    const prayer = { lat: c[1], lng: c[2], adj, iq, iqama: !!cfg.iqama, ramadan: ramadanDays() };
+    const favs = favIds();
+    try {
+      TvBridge.setWatcher(!!(cfg.alerts && favs.length), favs.join(','), cfg.fav ? String(cfg.fav) : '',
+        JSON.stringify(TEAMS_BY_ID), !!cfg.bgPrayer, JSON.stringify(prayer));
+    } catch (e) { /* تجاهل */ }
+  }
+  const wantsOverlay = c => !!((c.alerts && favIds(c).length) || c.bgPrayer);
+  // إذن «الظهور فوق التطبيقات»: يفتح شاشة الإذن إذا كانت موجودة في الجهاز
+  function askOverlay() {
+    if (!hasBridge() || !TvBridge.overlayStatus || TvBridge.overlayStatus() === 'granted') return;
+    const r = TvBridge.openOverlaySettings();
+    if (r === 'unsupported') toast('جهازك ما فيه إذن الظهور فوق التطبيقات، فبتطلع التنبيهات كرسالة أسفل الشاشة');
+  }
+  function renderAlertsNote() {
+    const el = $('alertsNote');
+    if (!hasBridge() || !TvBridge.overlayStatus) { el.textContent = 'التنبيهات في الخلفية تعمل داخل تطبيق التلفزيون فقط.'; return; }
+    el.textContent = TvBridge.overlayStatus() === 'granted'
+      ? 'الإذن مفعّل: تنبيهات المباريات والأذان والإقامة تظهر في زاوية الشاشة فوق أي تطبيق، حتى وأنت تشاهد فيلم.'
+      : 'يحتاج إذن «الظهور فوق التطبيقات». بعد الحفظ يفتح لك الإعداد، فعّله لـ«شاشة المعلومات». إذا ما توفر، يطلع التنبيه كرسالة أسفل الشاشة.';
+  }
+
+  // ===== التعديل من الجوال =====
+  const PKEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const IQ_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const hasBridge = () => typeof window.TvBridge !== 'undefined';
+
+  // نرسل للتطبيق الإعدادات اللي تقدر صفحة الجوال تعدّلها
+  function syncBridge() {
+    if (!hasBridge()) return;
+    const out = { name: cfg.name, news: cfg.news, alerts: !!cfg.alerts, bgPrayer: !!cfg.bgPrayer, teams: FAV_OPTS };
+    FAV_KEYS.forEach(k => { out[k] = cfg[k] || 0; });
+    IQ_KEYS.forEach(k => { out['iq_' + k] = cfg['iq_' + k]; });
+    PKEYS.forEach(k => { out['adj_' + k] = cfg['adj_' + k] || 0; });
+    try { TvBridge.setConfig(JSON.stringify(out)); } catch (e) { /* تجاهل */ }
+  }
+
+  // يناديها التطبيق لما توصل إعدادات من الجوال. نقبل فقط الحقول المعروفة وبحدود معقولة.
+  window.applyRemote = function (str) {
+    let d;
+    try { d = JSON.parse(str); } catch (e) { return false; }
+    if (!d || typeof d !== 'object') return false;
+    const next = Object.assign({}, cfg);
+    if (typeof d.name === 'string') next.name = d.name.trim().slice(0, 40);
+    if (typeof d.news === 'string') next.news = d.news.slice(0, 4000);
+    FAV_KEYS.forEach(k => { if (d[k] === 0 || (Number.isInteger(d[k]) && TEAMS_BY_ID[d[k]])) next[k] = d[k]; });
+    if (typeof d.alerts === 'boolean') next.alerts = d.alerts;
+    if (typeof d.bgPrayer === 'boolean') next.bgPrayer = d.bgPrayer;
+    const intIn = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+    IQ_KEYS.forEach(k => { if (intIn(d['iq_' + k], 1, 60)) next['iq_' + k] = d['iq_' + k]; });
+    PKEYS.forEach(k => { if (intIn(d['adj_' + k], -30, 30)) next['adj_' + k] = d['adj_' + k]; });
+    cfg = next; save();
+    if (!$('settings').hidden) closeSettings();
+    applyAll();
+    toast('تم تحديث الإعدادات من الجوال');
+    return true;
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 5000);
+  }
+
+  // رمز QR والعنوان والرمز السري داخل الإعدادات
+  function renderRemoteBox() {
+    const box = $('remoteBox');
+    // نسخة الويب (متصفح بدون التطبيق): ما فيه تعديل من الجوال ولا تنبيهات خلفية ولا تحديث
+    box.hidden = !hasBridge();
+    ['btnTest', 'btnUpdate'].forEach(id => { $(id).hidden = !hasBridge(); });
+    const addr = hasBridge() ? TvBridge.getAddress() : '';
+    if (!addr) {
+      box.classList.add('off');
+      $('rMsg').textContent = hasBridge()
+        ? 'التلفزيون غير متصل بالشبكة. وصّله بالواي فاي عشان تقدر تعدّل من جوالك.'
+        : 'التعديل من الجوال يعمل داخل تطبيق التلفزيون فقط.';
+      return;
+    }
+    box.classList.remove('off');
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(addr); qr.make();
+      $('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    } catch (e) { $('qr').textContent = ''; }
+    $('rAddr').textContent = addr;
+    $('rPin').textContent = TvBridge.getPin();
+  }
+
+  // ===== الإعدادات والتحكم بالريموت =====
+  // 1 دقيقة، دقيقتان، 3–10 دقائق، 11+ دقيقة
+  const minutesLabel = n => n === 1 ? 'دقيقة واحدة' : n === 2 ? 'دقيقتان' : n <= 10 ? n + ' دقائق' : n + ' دقيقة';
+  const MINUTES = Array.from({ length: 60 }, (_, i) => [i + 1, minutesLabel(i + 1)]);
+  // تقديم/تأخير المواقيت من -30 إلى +30 دقيقة
+  const minGen = n => n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : n <= 10 ? n + ' دقائق' : n + ' دقيقة';
+  const ADJ = Array.from({ length: 61 }, (_, i) => {
+    const n = i - 30;
+    return [n, n === 0 ? 'بدون تعديل' : (n > 0 ? 'تأخير ' : 'تقديم ') + minGen(Math.abs(n))];
+  });
+  const PRAY_OPTS = [[0, 'إيقاف']].concat(Array.from({ length: 26 }, (_, i) => [i + 5, minutesLabel(i + 5)]));
+  // الفريق المفضل: الأندية السعودية أولاً (الكبار في البداية)، ثم بقية الأندية أبجدياً
+  const SAUDI_IDS = [929, 817, 2276, 8346, 793, 8363, 18459, 22022, 13033, 21827, 21828, 21829, 21965, 21966,
+    22028, 22029, 130899, 21964, 22023, 21446, 21833, 21834, 21835, 21831, 22021, 22024, 131746, 131747,
+    22279, 130901, 131748, 21830];
+  const FAV_OPTS = [[0, 'بدون']]
+    .concat(SAUDI_IDS.filter(id => TEAMS_BY_ID[id]).map(id => [id, TEAMS_BY_ID[id]]))
+    .concat(Object.keys(TEAMS_BY_ID).map(Number).filter(id => !SAUDI_IDS.includes(id))
+      .map(id => [id, TEAMS_BY_ID[id]]).sort((a, b) => a[1].localeCompare(b[1], 'ar')));
+  const CHOICES = {
+    fAdjFajr: { key: 'adj_fajr', opts: ADJ },
+    fAdjSunrise: { key: 'adj_sunrise', opts: ADJ },
+    fAdjDhuhr: { key: 'adj_dhuhr', opts: ADJ },
+    fAdjAsr: { key: 'adj_asr', opts: ADJ },
+    fAdjMaghrib: { key: 'adj_maghrib', opts: ADJ },
+    fAdjIsha: { key: 'adj_isha', opts: ADJ },
+    fAdhan: { key: 'adhanScreen', opts: [[true, 'إظهار'], [false, 'إخفاء']] },
+    fSound: { key: 'sound', opts: [[true, 'نغمة تنبيه'], [false, 'بدون صوت']] },
+    fPray: { key: 'prayScreen', opts: PRAY_OPTS },
+    fCity: { key: 'city', opts: CITIES.map((c, i) => [i, c[0]]) },
+    fIqama: { key: 'iqama', opts: [[true, 'نعم'], [false, 'لا']] },
+    fIqFajr: { key: 'iq_fajr', opts: MINUTES },
+    fIqDhuhr: { key: 'iq_dhuhr', opts: MINUTES },
+    fIqAsr: { key: 'iq_asr', opts: MINUTES },
+    fIqMaghrib: { key: 'iq_maghrib', opts: MINUTES },
+    fIqIsha: { key: 'iq_isha', opts: MINUTES },
+    fClock: { key: 'h24', opts: [[false, '12 ساعة'], [true, '24 ساعة']] },
+    fTheme: { key: 'theme', opts: [['dark', 'داكن'], ['light', 'فاتح'], ['night', 'ليلي ذهبي'], ['teal', 'فيروزي'], ['dusk', 'غروب نحاسي']] },
+    fLeague: { key: 'league', opts: LEAGUES },
+    fFav: { key: 'fav', opts: FAV_OPTS },
+    fFav2: { key: 'fav2', opts: FAV_OPTS },
+    fFav3: { key: 'fav3', opts: FAV_OPTS },
+    fFav4: { key: 'fav4', opts: FAV_OPTS },
+    fFav5: { key: 'fav5', opts: FAV_OPTS },
+    fBgPrayer: { key: 'bgPrayer', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
+    fAlerts: { key: 'alerts', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
+    fWeather: { key: 'weather', opts: [[true, 'إظهار'], [false, 'إخفاء']] },
+  };
+  let draft = null, focusIdx = 0;
+  const focusables = () => Array.from(document.querySelectorAll('#settings .row, #settings .btn')).filter(el => !el.hidden);
+
+  function openSettings() {
+    draft = Object.assign({}, cfg);
+    $('fName').value = draft.name;
+    $('fNews').value = draft.news;
+    for (const id in CHOICES) showChoice(id);
+    renderRemoteBox();
+    renderAlertsNote();
+    renderUpdNote();
+    $('settings').hidden = false;
+    focusIdx = 0; setFocus();
+  }
+  function closeSettings() {
+    $('settings').hidden = true;
+    if (document.activeElement) document.activeElement.blur();
+    draft = null;
+  }
+  function showChoice(id) {
+    const c = CHOICES[id];
+    const o = c.opts.find(o => o[0] === draft[c.key]) || c.opts[0];
+    $(id).querySelector('.val').textContent = o[1];
+  }
+  function stepChoice(id, dir) {
+    const c = CHOICES[id];
+    let i = c.opts.findIndex(o => o[0] === draft[c.key]);
+    i = (i + dir + c.opts.length) % c.opts.length;
+    draft[c.key] = c.opts[i][0];
+    showChoice(id);
+  }
+  function setFocus() {
+    const f = focusables();
+    focusIdx = (focusIdx + f.length) % f.length;
+    f.forEach((el, i) => el.classList.toggle('focus', i === focusIdx));
+    const el = f[focusIdx];
+    if (document.activeElement && document.activeElement !== el) document.activeElement.blur();
+    el.scrollIntoView({ block: 'nearest' });
+    if (el.classList.contains('btn')) el.focus();
+  }
+  function doSave() {
+    draft.name = $('fName').value.trim();
+    draft.news = $('fNews').value;
+    const wasOn = wantsOverlay(cfg);
+    cfg = draft; save(); closeSettings(); applyAll();
+    // نطلب الإذن لما تنفعل التنبيهات، أو أول حفظ لو كانت مفعّلة من البداية
+    if (wantsOverlay(cfg) && (!wasOn || !cfg.overlayAsked)) {
+      cfg.overlayAsked = true; save();
+      askOverlay();
+    }
+  }
+
+  $('btnSave').addEventListener('click', doSave);
+  // ===== التحديث من داخل التطبيق =====
+  let updState = '';
+  function renderUpdNote(text) {
+    if (!hasBridge()) { $('updNote').textContent = 'هذي نسخة الويب، وتتحدث لحالها كل ما فتحتها.'; return; }
+    const v = TvBridge.appVersion ? TvBridge.appVersion() : '';
+    $('updNote').textContent = text || ('النسخة الحالية: ' + (v || '—') + '. اضغط الزر عشان يدوّر على نسخة أحدث وينزّلها.');
+  }
+  // يناديها التطبيق بنتيجة الفحص أو التنزيل
+  window.onUpdate = function (state, text) {
+    updState = state;
+    if (!$('settings').hidden) renderUpdNote(text);
+    if (state === 'available' && $('settings').hidden) toast('فيه نسخة جديدة من التطبيق: افتح الإعدادات واضغط «تحديث التطبيق»');
+    if (state === 'error' || state === 'permission') toast(text);
+  };
+  $('btnUpdate').addEventListener('click', () => {
+    if (!hasBridge() || !TvBridge.installUpdate) { renderUpdNote('التحديث يعمل داخل تطبيق التلفزيون فقط.'); return; }
+    renderUpdNote('جاري البحث عن تحديث…');
+    TvBridge.installUpdate();
+  });
+  // فحص هادئ بعد التشغيل بدقيقة، ثم مرة كل يوم
+  if (hasBridge() && TvBridge.checkUpdate) {
+    setTimeout(function chk() { try { TvBridge.checkUpdate(); } catch (e) { /* تجاهل */ } setTimeout(chk, 86400000); }, 60000);
+  }
+
+  $('btnTest').addEventListener('click', () => {
+    if (hasBridge() && TvBridge.testAlert) { TvBridge.testAlert(); askOverlay(); }
+    else toast('التنبيه التجريبي يعمل داخل تطبيق التلفزيون فقط');
+  });
+  $('btnCancel').addEventListener('click', closeSettings);
+
+  document.addEventListener('keydown', e => {
+    const k = e.key;
+    hideHint();
+    if ($('settings').hidden) {
+      if (k === 'Enter' || k === 'ContextMenu' || k === 'm' || e.keyCode === 82) { e.preventDefault(); openSettings(); }
+      return;
+    }
+    const f = focusables();
+    const el = f[focusIdx];
+    const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+
+    if (k === 'Escape' || k === 'GoBack' || k === 'BrowserBack') {
+      e.preventDefault();
+      if (typing) { document.activeElement.blur(); } else { closeSettings(); }
+      return;
+    }
+    if (typing && k !== 'ArrowDown' && k !== 'ArrowUp') return; // أثناء الكتابة اترك المفاتيح للحقل
+    if (typing && document.activeElement.tagName === 'TEXTAREA') {
+      // داخل حقل التذكيرات: الأسهم تتحرك بين السطور إلا عند الأطراف
+      const ta = document.activeElement;
+      if (k === 'ArrowUp' && ta.selectionStart > ta.value.indexOf('\n') && ta.value.indexOf('\n') !== -1) return;
+      if (k === 'ArrowDown' && ta.selectionEnd <= ta.value.lastIndexOf('\n')) return;
+    }
+
+    if (k === 'ArrowDown') { e.preventDefault(); focusIdx++; setFocus(); }
+    else if (k === 'ArrowUp') { e.preventDefault(); focusIdx--; setFocus(); }
+    else if ((k === 'ArrowLeft' || k === 'ArrowRight') && el.dataset.kind === 'choice') {
+      e.preventDefault();
+      // في الواجهة العربية: اليسار = التالي
+      stepChoice(el.id, k === 'ArrowLeft' ? 1 : -1);
+    } else if ((k === 'ArrowLeft' || k === 'ArrowRight') && el.classList.contains('btn')) {
+      e.preventDefault();
+      focusIdx += k === 'ArrowLeft' ? 1 : -1; setFocus();
+    } else if (k === 'Enter') {
+      e.preventDefault();
+      if (el.dataset.kind === 'text') el.querySelector('input,textarea').focus();
+      else if (el.dataset.kind === 'choice') stepChoice(el.id, 1);
+      else if (el.classList.contains('btn')) el.click();
+    }
+  });
+
+  // زر الرجوع في الريموت (يناديه تطبيق أندرويد): يرجّع true إذا تعامل معه
+  window.tvBack = function () {
+    if ($('settings').hidden) return false;
+    const a = document.activeElement;
+    if (a && /INPUT|TEXTAREA/.test(a.tagName)) a.blur(); else closeSettings();
+    return true;
+  };
+
+  let hintTimer = setTimeout(hideHint, 15000);
+  function hideHint() { clearTimeout(hintTimer); $('hint').classList.add('gone'); }
+
+  applyAll();
+  setInterval(tick, 1000);
+})();

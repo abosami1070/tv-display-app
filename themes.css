@@ -1,0 +1,131 @@
+/* ===== ثيمات مزخرفة: ليلي ذهبي، فيروزي، غروب ===== */
+.deco { display: none; }
+#stage > *:not(.deco) { z-index: 1; }
+:root[data-theme="night"], :root[data-theme="teal"], :root[data-theme="dusk"] { color-scheme: dark; }
+[data-theme="night"] .deco, [data-theme="teal"] .deco, [data-theme="dusk"] .deco {
+  display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.deco > * { position: absolute; display: none; }
+
+/* شعارات الأندية في شريط المباريات (كل الثيمات) */
+.m .logo { width: 42px; height: 42px; object-fit: contain; flex: none; }
+
+/* ---------- ليلي ذهبي ---------- */
+:root[data-theme="night"] {
+  --color-primary: #E3BF6E; --color-primary-hover: #C9A04E; --color-primary-soft: rgba(227,191,110,.13);
+  --color-on-primary: #1C1405; --color-accent: #E3BF6E;
+  --color-bg: #0A1430; --color-surface: rgba(12,24,58,.88);
+  --color-ink: #F6EFDC; --color-ink-muted: #B8B09A; --color-line: rgba(201,164,92,.75);
+  --color-danger: #E57A6E; --alert-pray-ink: #8A7E5E;
+}
+[data-theme="night"] #stage {
+  padding-inline: 150px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9A45C' stroke-opacity='0.1' stroke-width='1.4'%3E%3Crect x='35' y='35' width='50' height='50'/%3E%3Crect x='35' y='35' width='50' height='50' transform='rotate%2845 60 60%29'/%3E%3Cpath d='M0 60 H25 M95 60 H120 M60 0 V25 M60 95 V120'/%3E%3Crect x='-15' y='-15' width='30' height='30' transform='rotate%2845 0 0%29'/%3E%3Crect x='105' y='-15' width='30' height='30' transform='rotate%2845 120 0%29'/%3E%3Crect x='-15' y='105' width='30' height='30' transform='rotate%2845 0 120%29'/%3E%3Crect x='105' y='105' width='30' height='30' transform='rotate%2845 120 120%29'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(1400px 700px at 50% 0%, #1A2E6B 0%, #0A1430 60%, #070E22 100%);
+}
+[data-theme="night"] .lantern { display: block; top: -10px; width: 96px; height: 320px; filter: drop-shadow(0 0 28px rgba(247,184,75,.45)); }
+[data-theme="night"] .lantern.l1 { right: 26px; }
+[data-theme="night"] .lantern.l2 { left: 26px; top: 120px; }
+[data-theme="night"] .crescent { display: block; color: #E8C877; width: 110px; height: 110px; top: 236px; right: 190px; opacity: .9; filter: drop-shadow(0 0 18px rgba(232,200,119,.5)); }
+[data-theme="night"] .clock-box, [data-theme="night"] .pcard, [data-theme="night"] .weather,
+[data-theme="night"] .ticker, [data-theme="night"] #stage.has-scores .scores {
+  background: linear-gradient(180deg, rgba(20,36,82,.92), rgba(9,18,46,.92));
+  border: 2px solid var(--color-line);
+  box-shadow: inset 0 0 0 4px rgba(10,20,48,.9), inset 0 0 0 5px rgba(201,164,92,.35);
+}
+[data-theme="night"] #hm, [data-theme="dusk"] #hm {
+  background: linear-gradient(180deg, #FFF0C2 0%, #E9C46F 45%, #B98A36 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(233,196,111,.25));
+}
+[data-theme="night"] .ampm, [data-theme="night"] .sec { color: #E3BF6E; }
+/* إطار ذهبي بأطراف مدببة للصلاة القادمة */
+[data-theme="night"] .next-box {
+  position: relative; background: #C9A45C; color: var(--color-ink); border-radius: 0;
+  clip-path: polygon(7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%, 0 50%);
+}
+[data-theme="night"] .next-box::before {
+  content: ''; position: absolute; inset: 3px; z-index: -1;
+  background: radial-gradient(600px 300px at 50% 0%, #1B3274, #0B1636);
+  clip-path: polygon(7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%, 0 50%);
+}
+[data-theme="night"] .next-box { isolation: isolate; }
+[data-theme="night"] .next-label { color: #E3BF6E; font-weight: 700; }
+[data-theme="night"] .next-box.iqama { background: #E57A6E; }
+[data-theme="night"] .pcard.next, [data-theme="dusk"] .pcard.next {
+  background: linear-gradient(180deg, #F4D892, #C99A47); border-color: #F7E2A8; color: #1C1405;
+  box-shadow: 0 10px 40px rgba(233,196,111,.35);
+}
+[data-theme="night"] .pcard.next .pname, [data-theme="night"] .pcard.next .ptime small, [data-theme="night"] .pcard.next .piqama { color: #3A2A08; }
+[data-theme="night"] .ticker-badge, [data-theme="night"] .scores-badge { background: linear-gradient(180deg, #F0D38E, #C99A47); color: #1C1405; }
+
+/* ---------- فيروزي ---------- */
+:root[data-theme="teal"] {
+  --color-primary: #62E3C3; --color-primary-hover: #3FC7A6; --color-primary-soft: rgba(98,227,195,.14);
+  --color-on-primary: #06302A; --color-accent: #9EEBD7;
+  --color-bg: #0B3A36; --color-surface: rgba(6,40,37,.82);
+  --color-ink: #F1FBF8; --color-ink-muted: #A6CEC5; --color-line: rgba(98,227,195,.55);
+  --color-danger: #FF8A7A; --alert-pray-ink: #4E7A71;
+}
+[data-theme="teal"] #stage {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2362E3C3' stroke-opacity='0.09' stroke-width='1.4'%3E%3Crect x='35' y='35' width='50' height='50'/%3E%3Crect x='35' y='35' width='50' height='50' transform='rotate%2845 60 60%29'/%3E%3Cpath d='M0 60 H25 M95 60 H120 M60 0 V25 M60 95 V120'/%3E%3Crect x='-15' y='-15' width='30' height='30' transform='rotate%2845 0 0%29'/%3E%3Crect x='105' y='-15' width='30' height='30' transform='rotate%2845 120 0%29'/%3E%3Crect x='-15' y='105' width='30' height='30' transform='rotate%2845 0 120%29'/%3E%3Crect x='105' y='105' width='30' height='30' transform='rotate%2845 120 120%29'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(1300px 800px at 20% 30%, #12655B 0%, #0B3A36 55%, #072724 100%);
+}
+[data-theme="teal"] #stage { padding-left: 250px; }
+[data-theme="teal"] .skyline { display: block; color: #0F6157; left: -160px; top: 300px; width: 780px; height: 500px; }
+[data-theme="teal"] .crescent { display: block; color: #8FE8D2; width: 70px; height: 70px; top: 300px; left: 150px; opacity: .85; }
+[data-theme="teal"] .clock-box {
+  background: linear-gradient(135deg, rgba(5,48,44,.95), rgba(4,32,30,.95));
+  border: 3px solid #62E3C3; border-radius: 28px; transform: skewX(-8deg);
+  box-shadow: 0 0 40px rgba(98,227,195,.25), inset 0 0 30px rgba(98,227,195,.12);
+}
+[data-theme="teal"] .clock { transform: skewX(8deg); }
+[data-theme="teal"] .next-box {
+  background: linear-gradient(135deg, #C9F6EA, #8CE5CF); color: #06302A; border-radius: 28px;
+  transform: skewX(-8deg); box-shadow: 0 12px 40px rgba(0,0,0,.25);
+}
+[data-theme="teal"] .next-box > * { transform: skewX(8deg); }
+[data-theme="teal"] .next-box.iqama { background: linear-gradient(135deg, #FFE0B8, #F5B97A); }
+[data-theme="teal"] .pcard, [data-theme="teal"] .weather, [data-theme="teal"] .ticker, [data-theme="teal"] #stage.has-scores .scores {
+  background: rgba(5,36,33,.85); border: 2px solid var(--color-line);
+}
+[data-theme="teal"] .pcard.next {
+  background: linear-gradient(180deg, #C9F6EA, #86E2CB); border-color: #DFFBF3; color: #06302A;
+  box-shadow: 0 10px 40px rgba(98,227,195,.35);
+}
+[data-theme="teal"] .pcard.next .pname, [data-theme="teal"] .pcard.next .ptime small, [data-theme="teal"] .pcard.next .piqama { color: #0B4A41; }
+[data-theme="teal"] .ticker-badge { background: #62E3C3; color: #06302A; }
+
+/* ---------- غروب نحاسي ---------- */
+:root[data-theme="dusk"] {
+  --color-primary: #EBA972; --color-primary-hover: #D18A52; --color-primary-soft: rgba(235,169,114,.14);
+  --color-on-primary: #2A1609; --color-accent: #F3C48E;
+  --color-bg: #15100C; --color-surface: rgba(28,21,16,.86);
+  --color-ink: #F8ECDD; --color-ink-muted: #C2AC94; --color-line: rgba(196,128,78,.7);
+  --color-danger: #F08470; --alert-pray-ink: #7A6450;
+}
+[data-theme="dusk"] #stage {
+  background:
+    radial-gradient(900px 380px at 22% 30%, rgba(214,120,60,.55), transparent 70%),
+    linear-gradient(180deg, #2A1A14 0%, #4A2A1C 30%, #1A120E 58%, #120D0A 100%);
+}
+[data-theme="dusk"] .skyline { display: block; color: #0E0A08; left: 0; top: 160px; width: 1100px; height: 330px; }
+[data-theme="dusk"] .crescent { display: block; color: #F6D9A8; width: 80px; height: 80px; top: 150px; left: 520px; filter: drop-shadow(0 0 20px rgba(246,217,168,.6)); }
+[data-theme="dusk"] .arch { display: block; width: 120px; top: 0; bottom: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C4804E' stroke-opacity='0.45' stroke-width='1.4'%3E%3Crect x='35' y='35' width='50' height='50'/%3E%3Crect x='35' y='35' width='50' height='50' transform='rotate%2845 60 60%29'/%3E%3Cpath d='M0 60 H25 M95 60 H120 M60 0 V25 M60 95 V120'/%3E%3Crect x='-15' y='-15' width='30' height='30' transform='rotate%2845 0 0%29'/%3E%3Crect x='105' y='-15' width='30' height='30' transform='rotate%2845 120 0%29'/%3E%3Crect x='-15' y='105' width='30' height='30' transform='rotate%2845 0 120%29'/%3E%3Crect x='105' y='105' width='30' height='30' transform='rotate%2845 120 120%29'/%3E%3C/g%3E%3C/svg%3E"); opacity: .9; }
+[data-theme="dusk"] .arch-r { right: 0; border-left: 2px solid rgba(196,128,78,.5); border-radius: 0 0 0 120px; }
+[data-theme="dusk"] .arch-l { display: none; }
+[data-theme="dusk"] #stage { padding-right: 170px; }
+[data-theme="dusk"] .clock-box { background: transparent; border: none; border-inline-start: 2px solid rgba(196,128,78,.6); border-radius: 0; }
+[data-theme="dusk"] .next-box { background: rgba(18,12,9,.35); color: var(--color-ink); border: none; backdrop-filter: blur(2px); }
+[data-theme="dusk"] .next-label { color: #EBA972; font-weight: 700; }
+[data-theme="dusk"] .next-box.iqama { background: rgba(240,132,112,.35); }
+[data-theme="dusk"] .pcard, [data-theme="dusk"] .weather, [data-theme="dusk"] .ticker, [data-theme="dusk"] #stage.has-scores .scores {
+  background: linear-gradient(180deg, rgba(40,28,21,.92), rgba(22,16,12,.92)); border: 2px solid var(--color-line);
+}
+[data-theme="dusk"] .pcard.next { background: linear-gradient(180deg, #F6C89A, #D08A55); border-color: #FBDDBB; }
+[data-theme="dusk"] .pcard.next .pname, [data-theme="dusk"] .pcard.next .ptime small, [data-theme="dusk"] .pcard.next .piqama { color: #3A1E0C; }
+[data-theme="dusk"] .ticker-badge, [data-theme="dusk"] .scores-badge { background: linear-gradient(180deg, #F2BE8C, #C9824E); color: #2A1609; }
+[data-theme="dusk"] .sec, [data-theme="dusk"] .ampm { color: #EBA972; }
+
+/* لوحة الإعدادات معتمة في الثيمات المزخرفة */
+[data-theme="night"] .panel { background: #0E1A3E; }
+[data-theme="teal"] .panel { background: #072E2A; }
+[data-theme="dusk"] .panel { background: #1D1510; }
