@@ -104,7 +104,7 @@
     name: 'بيتنا', city: 0, iqama: true,
     iq_fajr: 25, iq_dhuhr: 20, iq_asr: 20, iq_maghrib: 10, iq_isha: 20, h24: false, theme: 'dusk', weather: true, league: 'ksa.1',
     adj_fajr: 0, adj_sunrise: 0, adj_dhuhr: 0, adj_asr: 0, adj_maghrib: 0, adj_isha: 0,
-    adhanScreen: true, sound: true, prayScreen: 0, // شاشة الصلاة مطفأة افتراضياً للبيت
+    zoom: 100, adhanScreen: true, sound: true, prayScreen: 0, // شاشة الصلاة مطفأة افتراضياً للبيت
     fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true,
     news: 'أهلاً وسهلاً بكم\nلا تنسوا أذكار الصباح والمساء\nتقدرون تغيّرون هالتذكيرات من الجوال: اضغطوا OK في الريموت',
   };
@@ -139,11 +139,18 @@
   function save() { localStorage.setItem('tvcfg', JSON.stringify(cfg)); }
 
   // ===== ملاءمة الشاشة =====
-  function fit() {
-    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  // zoom: حجم العرض بالنسبة المئوية لتعويض الشاشات اللي تكبّر الصورة (مثل بعض المتصفحات والتلفزيونات)
+  function fit(zoom) {
+    if (typeof zoom !== 'number') zoom = (cfg && cfg.zoom) || 100;
+    const vv = window.visualViewport;
+    const w = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth, vv ? vv.width : innerWidth);
+    const h = Math.min(innerHeight, document.documentElement.clientHeight || innerHeight, vv ? vv.height : innerHeight);
+    const s = Math.min(w / 1920, h / 1080) * zoom / 100;
     document.documentElement.style.setProperty('--scale', s);
   }
-  addEventListener('resize', fit); fit();
+  addEventListener('resize', () => fit());
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => fit());
+  fit();
 
   // ===== التنسيق =====
   const fmtWeekday = new Intl.DateTimeFormat('ar-SA-u-nu-latn', { weekday: 'long' });
@@ -623,6 +630,7 @@
     fIqMaghrib: { key: 'iq_maghrib', opts: MINUTES },
     fIqIsha: { key: 'iq_isha', opts: MINUTES },
     fClock: { key: 'h24', opts: [[false, '12 ساعة'], [true, '24 ساعة']] },
+    fZoom: { key: 'zoom', opts: Array.from({ length: 11 }, (_, i) => { const z = 60 + i * 5; return [z, z + '%' + (z === 100 ? ' (الأصلي)' : '')]; }) },
     fTheme: { key: 'theme', opts: [['dark', 'داكن'], ['light', 'فاتح'], ['night', 'ليلي ذهبي'], ['teal', 'فيروزي'], ['dusk', 'غروب نحاسي']] },
     fLeague: { key: 'league', opts: LEAGUES },
     fFav: { key: 'fav', opts: FAV_OPTS },
@@ -650,6 +658,7 @@
   }
   function closeSettings() {
     $('settings').hidden = true;
+    fit(); // لو أُلغي التعديل يرجع الحجم المحفوظ
     if (document.activeElement) document.activeElement.blur();
     draft = null;
   }
@@ -664,6 +673,7 @@
     i = (i + dir + c.opts.length) % c.opts.length;
     draft[c.key] = c.opts[i][0];
     showChoice(id);
+    if (c.key === 'zoom') fit(draft.zoom); // معاينة مباشرة
   }
   function setFocus() {
     const f = focusables();
