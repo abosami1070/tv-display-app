@@ -390,10 +390,13 @@
     stage.classList.add('has-scores');
     const lg = LEAGUES.find(l => l[0] === cfg.league);
     const mixed = list.some(m => m.lg !== cfg.league);
-    $('scoresBadge').textContent = !mixed && lg ? lg[1] : cfg.league ? 'مباريات اليوم' : 'مباريات فرقك';
+    $('scoresBadge').textContent = !mixed && lg ? lg[1] : cfg.league ? 'المباريات' : 'مباريات فرقك';
     const rank = { in: 0, pre: 1, post: 2 };
-    // الأساسي أولاً، ثم بقية المفضلة، ثم المباشر فالقادم فالمنتهي
-    list.sort((a, b) => (b.main - a.main) || (b.fav - a.fav) || rank[a.state] - rank[b.state] || a.date - b.date);
+    // اليوم أولاً (المفضلة ثم المباشر فالقادم فالمنتهي)، ثم القادمة بالترتيب، ثم نتائج أمس
+    const grp = m => m.day === 0 ? 0 : m.day > 0 ? 1 : 2;
+    list.sort((a, b) => grp(a) - grp(b) ||
+      (grp(a) === 0 ? (b.main - a.main) || (b.fav - a.fav) || rank[a.state] - rank[b.state] : 0) ||
+      (grp(a) === 2 ? b.date - a.date : a.date - b.date));
     const logo = u => /^https:\/\/[a-z0-9.]*espncdn\.com\//.test(u || '') ? '<img class="logo" src="' + esc(u) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '';
     const tm = (name, id) => '<span class="tm' + (id === String(cfg.fav) && cfg.fav ? ' main' : favIds().map(String).includes(id) ? ' fav' : '') + '">' + esc(name) + '</span>';
     const html = list.map(m => {
@@ -401,8 +404,9 @@
       if (m.state === 'in') st = '<span class="st live"><i></i>' + esc(m.half ? 'استراحة' : m.clock) + '</span>';
       else if (m.state === 'pre') {
         const t = hmParts(m.date.getHours(), m.date.getMinutes());
-        st = '<span class="st">' + (m.postponed ? 'مؤجلة' : t.t + ' ' + t.ap) + '</span>';
-      } else st = '<span class="st done">انتهت</span>';
+        const dl = dayLabel(m.date);
+        st = '<span class="st">' + (m.postponed ? 'مؤجلة' : (dl ? dl + ' ' : '') + t.t + ' ' + t.ap) + '</span>';
+      } else st = '<span class="st done">' + (m.day < 0 ? 'أمس · انتهت' : 'انتهت') + '</span>';
       const score = m.state === 'pre' ? '<b class="vs">×</b>'
         : '<b>' + esc(m.hs) + '</b><b class="dash">-</b><b>' + esc(m.as) + '</b>';
       return '<span class="m' + (m.state === 'in' ? ' is-live' : '') + (m.main ? ' is-main' : m.fav ? ' is-fav' : '') + '">' +
@@ -421,17 +425,35 @@
     });
   }
 
-  // مباريات اليوم: كل مباريات البطولة المختارة، ومباريات فرقك المفضلة من كل البطولات
+  // المباريات: نتائج أمس، ومباريات اليوم، والقادمة خلال أسبوع
+  // (للبطولة المختارة، ولفرقك المفضلة من كل البطولات)
+  const DAY_MS = 86400000;
+  const dayStart = t => { const x = new Date(t); x.setHours(0, 0, 0, 0); return x; };
+  function dayLabel(date) {
+    const diff = Math.round((dayStart(date) - dayStart(new Date())) / DAY_MS);
+    if (diff === 0) return '';
+    if (diff === -1) return 'أمس';
+    if (diff === 1) return 'بكرة';
+    return fmtWeekday.format(date);
+  }
   function loadScores() {
     clearTimeout(scoresTimer);
     const favs = favIds().map(String);
     const leagues = favs.length ? LEAGUES.map(l => l[0]).filter(Boolean) : (cfg.league ? [cfg.league] : []);
     if (!leagues.length) { showScores(null); return; }
-    const d = new Date();
-    const ymd = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
-    Promise.all(leagues.map(lg =>
-      fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + lg + '/scoreboard?dates=' + ymd)
-        .then(r => r.json()).then(j => ({ lg, j })).catch(() => null)))
+    const today = dayStart(new Date());
+    const from = new Date(today.getTime() - DAY_MS), to = new Date(today.getTime() + 8 * DAY_MS);
+    // الخدمة تقبل شهر كامل: نطلب الأشهر اللي تغطي الفترة
+    const months = [];
+    for (const t of [from, today, to]) {
+      const ym = t.getFullYear() + pad(t.getMonth() + 1);
+      if (!months.includes(ym)) months.push(ym);
+    }
+    const jobs = [];
+    leagues.forEach(lg => months.forEach(ym => jobs.push(
+      fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + lg + '/scoreboard?dates=' + ym)
+        .then(r => r.json()).then(j => ({ lg, j })).catch(() => null))));
+    Promise.all(jobs)
       .then(res => {
         if (res.every(r => !r)) throw new Error('offline');
         const seen = new Set(), list = [];
@@ -452,14 +474,18 @@
               clock: ev.status.displayClock, half: st.name === 'STATUS_HALFTIME',
               postponed: st.name === 'STATUS_POSTPONED',
             };
-            if (seen.has(ev.id) || m.date.toDateString() !== d.toDateString()) return; // مباريات اليوم فقط
+            if (seen.has(ev.id) || m.date < from || m.date >= to) return;
             if (r.lg !== cfg.league && !m.fav) return;
+            m.day = Math.round((dayStart(m.date) - today) / DAY_MS); // -1 أمس، 0 اليوم، 1+ قادمة
             seen.add(ev.id); list.push(m);
           });
         });
-        showScores(list);
+        // من البطولة المختارة: أقرب 10 مباريات قادمة فقط حتى ما يطول الشريط
+        const upcoming = list.filter(m => m.day > 0 && !m.fav).sort((x, y) => x.date - y.date).slice(10);
+        const shown = list.filter(m => !upcoming.includes(m));
+        showScores(shown);
         // كل دقيقة أثناء المباريات، وإلا كل 10 دقائق
-        scoresTimer = setTimeout(loadScores, list.some(m => m.state === 'in') ? 60000 : 600000);
+        scoresTimer = setTimeout(loadScores, shown.some(m => m.state === 'in') ? 60000 : 600000);
       })
       .catch(() => { showScores(null); scoresTimer = setTimeout(loadScores, 300000); });
   }
