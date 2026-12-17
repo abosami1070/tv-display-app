@@ -139,9 +139,11 @@
   function save() { localStorage.setItem('tvcfg', JSON.stringify(cfg)); }
 
   // ===== ملاءمة الشاشة =====
+  // يمكن تحديد الحجم من الرابط نفسه: ...?zoom=80 (مفيد في متصفحات العرض مثل Fully Kiosk)
+  const URL_ZOOM = (() => { const z = parseInt(new URLSearchParams(location.search).get('zoom'), 10); return z >= 30 && z <= 150 ? z : 0; })();
   // zoom: حجم العرض بالنسبة المئوية لتعويض الشاشات اللي تكبّر الصورة (مثل بعض المتصفحات والتلفزيونات)
   function fit(zoom) {
-    if (typeof zoom !== 'number') zoom = (cfg && cfg.zoom) || 100;
+    if (typeof zoom !== 'number') zoom = URL_ZOOM || (cfg && cfg.zoom) || 100;
     const vv = window.visualViewport;
     const w = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth, vv ? vv.width : innerWidth);
     const h = Math.min(innerHeight, document.documentElement.clientHeight || innerHeight, vv ? vv.height : innerHeight);
@@ -653,6 +655,9 @@
     renderRemoteBox();
     renderAlertsNote();
     renderUpdNote();
+    const vv = window.visualViewport;
+    $('dbg').textContent = 'مقاس الصفحة: ' + innerWidth + '×' + innerHeight + (vv ? ' · ' + Math.round(vv.width) + '×' + Math.round(vv.height) + ' ×' + vv.scale.toFixed(2) : '') +
+      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 1.12';
     $('settings').hidden = false;
     focusIdx = 0; setFocus();
   }
@@ -697,6 +702,22 @@
   }
 
   $('btnSave').addEventListener('click', doSave);
+
+  // ===== دعم الماوس / مؤشر الريموت (مثل Fully Kiosk) =====
+  // ضغطة على الشاشة الرئيسية تفتح الإعدادات
+  $('stage').addEventListener('click', e => {
+    if (!$('settings').hidden || e.target.closest('#settings')) return;
+    hideHint(); openSettings();
+  });
+  // ضغطة على خيار تغيّره: ◂ التالي، ▸ السابق، وباقي الصف = التالي
+  document.querySelectorAll('#settings .row[data-kind="choice"]').forEach(row => {
+    row.addEventListener('click', e => {
+      const arr = e.target.closest('.arr');
+      const dir = arr && arr.textContent.trim() === '▸' ? -1 : 1;
+      focusIdx = focusables().indexOf(row); setFocus();
+      stepChoice(row.id, dir);
+    });
+  });
   // ===== التحديث من داخل التطبيق =====
   let updState = '';
   function renderUpdNote(text) {
