@@ -8,7 +8,7 @@
 .deco > * { position: absolute; display: none; }
 
 /* شعارات الأندية في شريط المباريات (كل الثيمات) */
-.m .logo { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.m .logo { width: 56px; height: 56px; object-fit: contain; flex: none; }
 
 /* ---------- ليلي ذهبي ---------- */
 :root[data-theme="night"] {
@@ -107,7 +107,14 @@
     radial-gradient(900px 380px at 22% 30%, rgba(214,120,60,.55), transparent 70%),
     linear-gradient(180deg, #2A1A14 0%, #4A2A1C 30%, #1A120E 58%, #120D0A 100%);
 }
-[data-theme="dusk"] .skyline { display: block; color: #0E0A08; left: 0; top: 160px; width: 1100px; height: 330px; }
+/* مشهد بيت نجدي ونخل وكثبان بدل المسجد (الشاشة للبيت) */
+.next-box { position: relative; overflow: hidden; }
+.next-box > .homescape { display: none; }
+[data-theme="dusk"] .next-box { padding-left: 42%; }
+[data-theme="dusk"] .next-box > .homescape { display: block; position: absolute; left: 0; bottom: 0; width: 42%; height: 92%; }
+.homescape .dune-far { fill: #3A2418; opacity: .85; }
+.homescape .house, .homescape .palm, .homescape .dune { fill: #120C09; }
+.homescape .lit { fill: #F2B36E; filter: drop-shadow(0 0 6px rgba(242,179,110,.8)); }
 [data-theme="dusk"] .crescent { display: block; color: #F6D9A8; width: 80px; height: 80px; top: 150px; left: 520px; filter: drop-shadow(0 0 20px rgba(246,217,168,.6)); }
 [data-theme="dusk"] .arch { display: block; width: 120px; top: 0; bottom: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C4804E' stroke-opacity='0.45' stroke-width='1.4'%3E%3Crect x='35' y='35' width='50' height='50'/%3E%3Crect x='35' y='35' width='50' height='50' transform='rotate%2845 60 60%29'/%3E%3Cpath d='M0 60 H25 M95 60 H120 M60 0 V25 M60 95 V120'/%3E%3Crect x='-15' y='-15' width='30' height='30' transform='rotate%2845 0 0%29'/%3E%3Crect x='105' y='-15' width='30' height='30' transform='rotate%2845 120 0%29'/%3E%3Crect x='-15' y='105' width='30' height='30' transform='rotate%2845 0 120%29'/%3E%3Crect x='105' y='105' width='30' height='30' transform='rotate%2845 120 120%29'/%3E%3C/g%3E%3C/svg%3E"); opacity: .9; }
 [data-theme="dusk"] .arch-r { right: 0; border-left: 2px solid rgba(196,128,78,.5); border-radius: 0 0 0 120px; }

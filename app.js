@@ -105,7 +105,7 @@
     iq_fajr: 25, iq_dhuhr: 20, iq_asr: 20, iq_maghrib: 10, iq_isha: 20, h24: false, theme: 'dusk', weather: true, league: 'ksa.1',
     adj_fajr: 0, adj_sunrise: 0, adj_dhuhr: 0, adj_asr: 0, adj_maghrib: 0, adj_isha: 0,
     zoom: 100, adhanScreen: true, sound: true, prayScreen: 0, // شاشة الصلاة مطفأة افتراضياً للبيت
-    fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true,
+    fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true, nightMode: true,
     news: 'أهلاً وسهلاً بكم\nلا تنسوا أذكار الصباح والمساء\nتقدرون تغيّرون هالتذكيرات من الجوال: اضغطوا OK في الريموت',
   };
 
@@ -322,6 +322,11 @@
     const nextName = next ? next.name : 'الفجر';
     const nextTime = next ? next.time : c.tomorrowFajr;
 
+    // الوضع الليلي: من 12 الليل لين الفجر، إلا إذا فريقك المفضل يلعب الحين
+    const fajr = c.list.find(p => p.key === 'fajr');
+    const favLive = lastScores.some(m => m.fav && m.state === 'in');
+    $('stage').classList.toggle('night', !!cfg.nightMode && !!fajr && now < fajr.time && !iqamaFor && !favLive);
+
     c.list.forEach(p => {
       const el = $('p-' + p.key);
       if (!el) return;
@@ -390,7 +395,7 @@
     stage.classList.add('has-scores');
     const lg = LEAGUES.find(l => l[0] === cfg.league);
     const mixed = list.some(m => m.lg !== cfg.league);
-    $('scoresBadge').textContent = !mixed && lg ? lg[1] : cfg.league ? 'المباريات' : 'مباريات فرقك';
+    $('scoresTitle').textContent = !mixed && lg ? lg[1] : cfg.league ? 'المباريات' : 'مباريات فرقك';
     const rank = { in: 0, pre: 1, post: 2 };
     // اليوم أولاً (المفضلة ثم المباشر فالقادم فالمنتهي)، ثم القادمة بالترتيب، ثم نتائج أمس
     const grp = m => m.day === 0 ? 0 : m.day > 0 ? 1 : 2;
@@ -399,7 +404,7 @@
       (grp(a) === 2 ? b.date - a.date : a.date - b.date));
     const logo = u => /^https:\/\/[a-z0-9.]*espncdn\.com\//.test(u || '') ? '<img class="logo" src="' + esc(u) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '';
     const tm = (name, id) => '<span class="tm' + (id === String(cfg.fav) && cfg.fav ? ' main' : favIds().map(String).includes(id) ? ' fav' : '') + '">' + esc(name) + '</span>';
-    const html = list.map(m => {
+    const cards = list.map(m => {
       let st;
       if (m.state === 'in') st = '<span class="st live"><i></i>' + esc(m.half ? 'استراحة' : m.clock) + '</span>';
       else if (m.state === 'pre') {
@@ -411,19 +416,26 @@
         : '<b>' + esc(m.hs) + '</b><b class="dash">-</b><b>' + esc(m.as) + '</b>';
       return '<span class="m' + (m.state === 'in' ? ' is-live' : '') + (m.main ? ' is-main' : m.fav ? ' is-fav' : '') + '">' +
         logo(m.homeLogo) + tm(m.home, m.homeId) + '<span class="sc">' + score + '</span>' + tm(m.away, m.awayId) + logo(m.awayLogo) + st + '</span>';
-    }).join('');
-    const el = $('scoresText');
-    el.innerHTML = html;
-    requestAnimationFrame(() => {
-      const track = el.parentElement.offsetWidth;
-      // إذا المباريات أعرض من الشريط تتحرك، وإلا تثبت
-      if (el.offsetWidth > track) {
-        el.classList.add('moving');
-        el.style.setProperty('--track', track + 'px');
-        el.style.setProperty('--dur', Math.max(15, (track + el.offsetWidth) / 100) + 's');
-      } else el.classList.remove('moving');
     });
+    scorePages = [];
+    for (let i = 0; i < cards.length; i += 2) scorePages.push(cards.slice(i, i + 2));
+    if (scorePage >= scorePages.length) scorePage = 0;
+    renderScorePage();
   }
+  // مباراتين في كل صفحة، وتتبدّل الصفحة كل 8 ثواني بتلاشي هادئ
+  let scorePages = [], scorePage = 0;
+  function renderScorePage() {
+    const el = $('scoresText'), pg = scorePages[scorePage] || [];
+    el.innerHTML = pg.join('');
+    el.classList.toggle('single', pg.length === 1);
+    $('scoresPager').textContent = scorePages.length > 1 ? (scorePage + 1) + ' من ' + scorePages.length : '';
+  }
+  setInterval(() => {
+    if (scorePages.length < 2 || !$('stage').classList.contains('has-scores')) return;
+    const el = $('scoresText');
+    el.classList.add('fade');
+    setTimeout(() => { scorePage = (scorePage + 1) % scorePages.length; renderScorePage(); el.classList.remove('fade'); }, 800);
+  }, 8000);
 
   // المباريات: نتائج أمس، ومباريات اليوم، والقادمة خلال أسبوع
   // (للبطولة المختارة، ولفرقك المفضلة من كل البطولات)
@@ -436,6 +448,7 @@
     if (diff === 1) return 'بكرة';
     return fmtWeekday.format(date);
   }
+  let lastScores = [];
   function loadScores() {
     clearTimeout(scoresTimer);
     const favs = favIds().map(String);
@@ -483,7 +496,7 @@
         // من البطولة المختارة: أقرب 10 مباريات قادمة فقط حتى ما يطول الشريط
         const upcoming = list.filter(m => m.day > 0 && !m.fav).sort((x, y) => x.date - y.date).slice(10);
         const shown = list.filter(m => !upcoming.includes(m));
-        showScores(shown);
+        lastScores = shown; showScores(shown);
         // كل دقيقة أثناء المباريات، وإلا كل 10 دقائق
         scoresTimer = setTimeout(loadScores, shown.some(m => m.state === 'in') ? 60000 : 600000);
       })
@@ -668,6 +681,7 @@
     fFav5: { key: 'fav5', opts: FAV_OPTS },
     fBgPrayer: { key: 'bgPrayer', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
     fAlerts: { key: 'alerts', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
+    fNight: { key: 'nightMode', opts: [[true, 'تلقائي'], [false, 'إيقاف']] },
     fWeather: { key: 'weather', opts: [[true, 'إظهار'], [false, 'إخفاء']] },
   };
   let draft = null, focusIdx = 0;
