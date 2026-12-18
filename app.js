@@ -106,6 +106,7 @@
     adj_fajr: 0, adj_sunrise: 0, adj_dhuhr: 0, adj_asr: 0, adj_maghrib: 0, adj_isha: 0,
     zoom: 100, adhanScreen: true, sound: true, prayScreen: 0, // شاشة الصلاة مطفأة افتراضياً للبيت
     fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgSound: 'high', bgPrayer: true, nightMode: true, skyFx: true, events: '',
+    vmToken: '', vmDevice: '', vmMatches: 'main', vmAdhan: 'nofajr',
     news: 'أهلاً وسهلاً بكم\nلا تنسوا أذكار الصباح والمساء\nتقدرون تغيّرون هالتذكيرات من الجوال: اضغطوا OK في الريموت',
   };
 
@@ -475,6 +476,7 @@
       $('nextSub').textContent = 'عند ' + np.t + ' ' + np.ap;
     }
     showAlert(phaseOf(now, c.list), now);
+    Alexa.adhan(now, c.list);
   }
 
   // ===== الطقس (اختياري) =====
@@ -623,6 +625,101 @@
     Extras.celebrate(m ? { team: m.home, logo: m.homeLogo, home: m.home, away: m.away, hs: (parseInt(m.hs, 10) || 0) + 1, as: parseInt(m.as, 10) || 0 }
       : { team: 'فريقك', home: 'فريقك', away: 'الخصم', hs: 1, as: 0 });
   }, 6000);
+  // عدد البطاقات الحمراء لفريق في مباراة
+  function reds(comp, teamId) {
+    return (comp.details || []).filter(d => d.redCard && d.team && d.team.id === teamId).length;
+  }
+
+  // ===== أليكسا (عن طريق Voice Monkey) =====
+  // ينطق الأهداف والأذان على سماعة أمازون. الرمز يبقى في هذا الجهاز فقط ولا يُرسل لأي مكان غير Voice Monkey.
+  const Alexa = (() => {
+    const API = 'https://api-v3.voicemonkey.io/announce';
+    const SEEN_KEY = 'vmSeen', SENT_KEY = 'vmSent';
+    const readJ = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+    const writeJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* تجاهل */ } };
+    const ready = c => !!((c || cfg).vmToken && (c || cfg).vmDevice);
+    const url = (c, text) => API + '?token=' + encodeURIComponent(c.vmToken) + '&device=' + encodeURIComponent(c.vmDevice) +
+      '&speech=' + encodeURIComponent(text);
+
+    // يرسل مرة وحدة لكل مفتاح، حتى لو انعادت الصفحة أو كانت مفتوحة في أكثر من مكان
+    function say(key, text) {
+      if (!ready()) return;
+      const sent = readJ(SENT_KEY), now = Date.now();
+      if (sent[key]) return;
+      Object.keys(sent).forEach(k => { if (now - sent[k] > 3 * 86400000) delete sent[k]; });
+      sent[key] = now; writeJ(SENT_KEY, sent);
+      fetch(url(cfg, text), { mode: 'no-cors' }).catch(() => { /* بلا إنترنت: نتجاهل */ });
+    }
+
+    // تجربة من الإعدادات بالقيم المكتوبة الحين (قبل الحفظ)
+    function test(c) {
+      if (!ready(c)) { toast('اكتب الرمز ومعرّف السماعة أول'); return; }
+      const u = url(c, 'مرحباً، أنا أليكسا. وصلتني تنبيهات ' + (c.name || 'الشاشة') + ' بنجاح');
+      fetch(u).then(r => r.json().catch(() => ({})).then(j => {
+        if (r.ok) toast('أرسلت التجربة، المفروض أليكسا يتكلم الحين');
+        else if (r.status === 401) toast('الرمز (Token) غير صحيح');
+        else if (r.status === 404) toast('معرّف السماعة (Device ID) غير صحيح');
+        else toast('ما نجحت التجربة: ' + (j.error || r.status));
+      })).catch(() => {
+        // بعض المتصفحات تمنع قراءة الرد: نرسل بدون قراءة
+        fetch(u, { mode: 'no-cors' }).then(() => toast('أرسلت التجربة. إذا ما تكلم أليكسا، تأكد من الرمز ومعرّف السماعة'))
+          .catch(() => toast('ما فيه اتصال بالإنترنت'));
+      });
+    }
+
+    // «ل» + الاسم: الهلال ← للهلال
+    const lam = n => /^ال/.test(n) ? 'لل' + n.slice(2) : 'ل' + n;
+    const score = m => m.home + ' ' + (parseInt(m.hs, 10) || 0) + '، ' + m.away + ' ' + (parseInt(m.as, 10) || 0);
+
+    // يقارن كل مباراة لفرقك بآخر حالة شافها، وينطق الجديد فقط
+    function matches(list) {
+      const mode = cfg.vmMatches;
+      if (!ready() || mode === 'off') return;
+      const seen = readJ(SEEN_KEY), now = Date.now();
+      list.forEach(m => {
+        if (!(mode === 'all' ? m.fav : m.main) || m.postponed) return;
+        const cur = { s: m.state, h: parseInt(m.hs, 10) || 0, a: parseInt(m.as, 10) || 0, hr: m.hr, ar: m.ar, t: now };
+        const prev = seen[m.id];
+        seen[m.id] = cur;
+        if (!prev) return; // أول مرة نشوفها: ما ننطق شي قديم
+        const id = 'm' + m.id + ':';
+        if (prev.s === 'pre' && cur.s !== 'pre') say(id + 'ko', 'بدأت مباراة ' + m.home + ' و' + m.away);
+        const goals = (cur.h - prev.h) + (cur.a - prev.a);
+        if (goals === 1) {
+          const who = cur.h > prev.h ? m.home : m.away;
+          say(id + 'g' + cur.h + '-' + cur.a, 'هدف ' + lam(who) + '! النتيجة: ' + score(m));
+        } else if (goals > 1) {
+          say(id + 'g' + cur.h + '-' + cur.a, 'أهداف جديدة! النتيجة الحين: ' + score(m));
+        }
+        if (cur.hr > prev.hr) say(id + 'rh' + cur.hr, 'بطاقة حمراء ' + lam(m.home));
+        if (cur.ar > prev.ar) say(id + 'ra' + cur.ar, 'بطاقة حمراء ' + lam(m.away));
+        if (prev.s === 'in' && cur.s === 'post') {
+          const res = cur.h === cur.a ? 'تعادل' : 'فوز ' + (cur.h > cur.a ? m.home : m.away);
+          say(id + 'ft', 'انتهت المباراة. ' + res + '. النتيجة: ' + score(m));
+        }
+      });
+      Object.keys(seen).forEach(k => { if (now - seen[k].t > 3 * 86400000) delete seen[k]; });
+      writeJ(SEEN_KEY, seen);
+    }
+
+    // الأذان: أول دقيقتين من دخول الوقت
+    function adhan(now, list) {
+      const mode = cfg.vmAdhan;
+      if (!ready() || mode === 'off') return;
+      for (const p of list) {
+        if (p.key === 'sunrise' || (mode === 'nofajr' && p.key === 'fajr')) continue;
+        const d = now - p.time;
+        if (d < 0 || d > 120000) continue;
+        const fri = isFridayDhuhr(p);
+        let text = 'حان الآن موعد أذان ' + (fri ? 'الجمعة' : p.name);
+        if (!fri && cfg.iqama && p.iqama) text += '، والإقامة بعد ' + p.iqama + (p.iqama >= 3 && p.iqama <= 10 ? ' دقائق' : ' دقيقة');
+        say('a' + now.toDateString() + p.key, text);
+      }
+    }
+
+    return { say, test, matches, adhan };
+  })();
+
   function loadScores() {
     clearTimeout(scoresTimer);
     const favs = favIds().map(String);
@@ -660,6 +757,7 @@
               id: ev.id, hs: h.score, as: a.score, state: st.state, date: new Date(ev.date),
               clock: ev.status.displayClock, half: st.name === 'STATUS_HALFTIME',
               postponed: st.name === 'STATUS_POSTPONED',
+              hr: reds(c, h.team.id), ar: reds(c, a.team.id),
             };
             if (seen.has(ev.id) || m.date < from || m.date >= to) return;
             if (r.lg !== cfg.league && !m.fav) return;
@@ -671,9 +769,12 @@
         const upcoming = list.filter(m => m.day > 0 && !m.fav).sort((x, y) => x.date - y.date).slice(10);
         const shown = list.filter(m => !upcoming.includes(m));
         detectGoals(list, favs);
+        Alexa.matches(list);
         lastScores = shown; showScores(shown);
         // كل دقيقة أثناء المباريات، وإلا كل 10 دقائق
-        scoresTimer = setTimeout(loadScores, shown.some(m => m.state === 'in') ? 60000 : 600000);
+        // وكل دقيقة كذلك قبل بداية مباراة لفريقك بربع ساعة، عشان ما يفوت أليكسا أول هدف
+        const soon = list.some(m => m.fav && m.state === 'pre' && m.date - Date.now() < 15 * 60000 && Date.now() - m.date < 3 * 3600000);
+        scoresTimer = setTimeout(loadScores, shown.some(m => m.state === 'in') || soon ? 60000 : 600000);
       })
       .catch(() => { showScores(null); scoresTimer = setTimeout(loadScores, 300000); });
   }
@@ -858,6 +959,8 @@
     fFav5: { key: 'fav5', opts: FAV_OPTS },
     fBgPrayer: { key: 'bgPrayer', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
     fAlerts: { key: 'alerts', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
+    fVmMatches: { key: 'vmMatches', opts: [['main', 'فريقي الأساسي فقط'], ['all', 'كل فرقي المفضلة'], ['off', 'إيقاف']] },
+    fVmAdhan: { key: 'vmAdhan', opts: [['nofajr', 'كل الصلوات عدا الفجر'], ['all', 'كل الصلوات'], ['off', 'إيقاف']] },
     fBgSound: { key: 'bgSound', opts: [['high', 'عالي'], ['low', 'هادئ'], ['off', 'بدون صوت']] },
     fNight: { key: 'nightMode', opts: [[true, 'تلقائي'], [false, 'إيقاف']] },
     fSkyFx: { key: 'skyFx', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
@@ -872,13 +975,15 @@
     $('fName').value = draft.name;
     $('fNews').value = draft.news;
     $('fEvents').value = draft.events || '';
+    $('fVmToken').value = draft.vmToken || '';
+    $('fVmDevice').value = draft.vmDevice || '';
     for (const id in CHOICES) showChoice(id);
     renderRemoteBox();
     renderAlertsNote();
     renderUpdNote();
     const vv = window.visualViewport;
     $('dbg').textContent = 'مقاس الصفحة: ' + innerWidth + '×' + innerHeight + (vv ? ' · ' + Math.round(vv.width) + '×' + Math.round(vv.height) + ' ×' + vv.scale.toFixed(2) : '') +
-      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 2.5' +
+      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 2.6' +
       ' · خط لفتا: ' + (document.fonts && document.fonts.check ? (document.fonts.check('40px "AF Lifta"', 'بيت') ? 'محمّل' : 'غير محمّل') : 'غير معروف');
     $('settings').hidden = false;
     focusIdx = 0; setFocus();
@@ -915,6 +1020,8 @@
     draft.name = $('fName').value.trim();
     draft.news = $('fNews').value;
     draft.events = $('fEvents').value.split('\n').map(x => x.trim()).filter(Boolean).join('\n').slice(0, 2000);
+    draft.vmToken = $('fVmToken').value.trim();
+    draft.vmDevice = $('fVmDevice').value.trim();
     const wasOn = wantsOverlay(cfg);
     cfg = draft; save(); closeSettings(); applyAll();
     // نطلب الإذن لما تنفعل التنبيهات، أو أول حفظ لو كانت مفعّلة من البداية
@@ -977,6 +1084,7 @@
     else toast('التنبيه التجريبي يعمل داخل تطبيق التلفزيون فقط');
   });
   $('btnCancel').addEventListener('click', closeSettings);
+  $('btnVmTest').addEventListener('click', () => Alexa.test({ name: $('fName').value.trim(), vmToken: $('fVmToken').value.trim(), vmDevice: $('fVmDevice').value.trim() }));
 
   document.addEventListener('keydown', e => {
     const k = e.key;

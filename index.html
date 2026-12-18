@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>شاشة المعلومات</title>
 <meta name="claude:search" content="شاشة معلومات عربية لتلفزيون البيت تعرض الساعة والتاريخ الهجري والميلادي ومواقيت الصلاة بطريقة أم القرى مع عدّاد للصلاة القادمة وإقامة مسجد الحي، وشاشة تنبيه عند الأذان، وشريط تذكيرات عائلية، والطقس ونتائج المباريات. تُدار بالريموت أو من الجوال برمز QR.">
-<link rel="stylesheet" href="style.css?v=25">
-<link rel="stylesheet" href="themes.css?v=25">
-<link rel="stylesheet" href="horizon.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="themes.css?v=26">
+<link rel="stylesheet" href="horizon.css?v=26">
 </head>
 <body>
 <div id="stage">
@@ -239,6 +239,25 @@
       </div>
       <p class="alerts-note" id="alertsNote"></p>
       <div class="actions inline-actions"><button class="btn" id="btnTest">عرض تنبيه تجريبي</button></div>
+      <h3 class="sec-title">أليكسا</h3>
+      <p class="alerts-note">أليكسا ينطق الأهداف والأذان بصوته، عن طريق خدمة «Voice Monkey» المجانية. الخطة المجانية فيها 200 تنبيه بالشهر.</p>
+      <div class="row" data-kind="text">
+        <label for="fVmToken">رمز Voice Monkey (Token)</label>
+        <input id="fVmToken" type="text" maxlength="200" dir="ltr" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row" data-kind="text">
+        <label for="fVmDevice">معرّف السماعة (Device ID)</label>
+        <input id="fVmDevice" type="text" maxlength="200" dir="ltr" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row" data-kind="choice" id="fVmMatches" tabindex="0">
+        <label>أليكسا يعلن بداية المباراة والأهداف والبطاقة الحمراء والنهاية</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="row" data-kind="choice" id="fVmAdhan" tabindex="0">
+        <label>أليكسا يعلن دخول وقت الأذان</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
+      <div class="actions inline-actions"><button class="btn" id="btnVmTest">تجربة أليكسا</button></div>
       <h3 class="sec-title">تحديث التطبيق</h3>
       <p class="alerts-note" id="updNote">النسخة الحالية: —</p>
       <div class="actions inline-actions"><button class="btn" id="btnUpdate">تحديث التطبيق</button></div>
@@ -272,10 +291,10 @@
   </div>
 </div>
 
-<script src="praytimes.js?v=25"></script>
-<script src="qrcode.js?v=25"></script>
-<script src="skyfx.js?v=25"></script>
-<script src="extras.js?v=25"></script>
-<script src="app.js?v=25"></script>
+<script src="praytimes.js?v=26"></script>
+<script src="qrcode.js?v=26"></script>
+<script src="skyfx.js?v=26"></script>
+<script src="extras.js?v=26"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
