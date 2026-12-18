@@ -171,7 +171,7 @@
 #stage[data-over="1"] .hz-sun { opacity: .35 !important; }
 
 /* بطاقة «اليوم» في أفق */
-[data-theme="horizon"] .today { background: var(--glass); border-color: var(--glass-line); backdrop-filter: blur(14px); color: var(--color-ink); text-shadow: none; }
+[data-theme="horizon"] .today { background: rgba(8,12,28,.55); border-color: var(--glass-line); backdrop-filter: blur(14px); color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
 [data-theme="horizon"] .today.gold { border-color: rgba(242,194,123,.75); box-shadow: 0 0 30px rgba(242,194,123,.18); }
 [data-theme="horizon"] .today .ti { color: var(--color-primary); }
 

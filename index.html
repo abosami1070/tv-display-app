@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>شاشة المعلومات</title>
 <meta name="claude:search" content="شاشة معلومات عربية لتلفزيون البيت تعرض الساعة والتاريخ الهجري والميلادي ومواقيت الصلاة بطريقة أم القرى مع عدّاد للصلاة القادمة وإقامة مسجد الحي، وشاشة تنبيه عند الأذان، وشريط تذكيرات عائلية، والطقس ونتائج المباريات. تُدار بالريموت أو من الجوال برمز QR.">
-<link rel="stylesheet" href="style.css?v=24">
-<link rel="stylesheet" href="themes.css?v=24">
-<link rel="stylesheet" href="horizon.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="themes.css?v=25">
+<link rel="stylesheet" href="horizon.css?v=25">
 </head>
 <body>
 <div id="stage">
@@ -50,7 +50,6 @@
       <div class="place-name" id="placeName">بيتنا</div>
       <div class="place-city" id="placeCity">الرياض</div>
     </div>
-    <div class="today" id="today" hidden><span class="ti" id="todayIcon"></span><span class="tt" id="todayText"></span></div>
     <div class="dates">
       <div class="weekday" id="weekday">—</div>
       <div class="date-line"><span id="hijri">—</span></div>
@@ -68,6 +67,7 @@
   <main class="middle">
     <section class="clock-box">
       <div class="clock"><span id="hm">--:--</span><span class="sec" id="sec">--</span><span class="ampm" id="ampm"></span></div>
+      <div class="today" id="today" hidden><span class="ti" id="todayIcon"></span><span class="tt" id="todayText"></span></div>
     </section>
     <section class="next-box" id="nextBox">
       <svg class="homescape" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path class="dune-far" d="M0 222 C60 200 130 204 200 214 C270 224 330 200 400 206 V300 H0 Z"/><g class="house"><rect x="72" y="158" width="162" height="110"/><path d="M72 159 L81.0 147 L90.0 159 L99.0 147 L108.0 159 L117.0 147 L126.0 159 L135.0 147 L144.0 159 L153.0 147 L162.0 159 L171.0 147 L180.0 159 L189.0 147 L198.0 159 L207.0 147 L216.0 159 L225.0 147 L234.0 159 Z"/><rect x="234" y="118" width="72" height="150"/><path d="M234 119 L243.0 107 L252.0 119 L261.0 107 L270.0 119 L279.0 107 L288.0 119 L297.0 107 L306.0 119 Z"/><rect x="20" y="226" width="52" height="42"/><path d="M20 227 L26.5 218 L33.0 227 L39.5 218 L46.0 227 L52.5 218 L59.0 227 L65.5 218 L72.0 227 Z"/></g><g class="lit"><rect x="96" y="194" width="13" height="22" rx="2"/><rect x="132" y="194" width="13" height="22" rx="2"/><rect x="184" y="194" width="13" height="22" rx="2"/><rect x="261" y="150" width="18" height="26" rx="2"/><rect x="261" y="200" width="18" height="26" rx="2"/><path d="M84 178 l6 -9 l6 9 Z"/><path d="M110 178 l6 -9 l6 9 Z"/><path d="M136 178 l6 -9 l6 9 Z"/><path d="M162 178 l6 -9 l6 9 Z"/><path d="M188 178 l6 -9 l6 9 Z"/><path d="M214 178 l6 -9 l6 9 Z"/><path d="M150 268 V238 Q162 225 174 238 V268 Z"/></g><g class="palm"><path d="M339.0 272 Q347.8 187.0 356.5 102 L361.5 102 Q354.8 187.0 351.0 272 Z"/><path d="M359.0 102.0 Q316.5 75.0 280.2 124.1 Q314.8 84.9 359.0 102.0 Z"/><path d="M359.0 102.0 Q321.3 53.3 285.3 90.9 Q315.6 61.5 359.0 102.0 Z"/><path d="M359.0 102.0 Q347.7 53.8 330.3 71.0 Q338.7 58.0 359.0 102.0 Z"/><path d="M359.0 102.0 Q373.5 54.9 376.6 66.9 Q363.9 52.3 359.0 102.0 Z"/><path d="M359.0 102.0 Q400.1 57.8 427.9 84.6 Q393.7 50.2 359.0 102.0 Z"/><path d="M359.0 102.0 Q403.1 83.3 437.3 121.4 Q401.0 73.6 359.0 102.0 Z"/><path d="M359.0 102.0 Q361.5 63.7 354.5 73.6 Q351.5 64.6 359.0 102.0 Z"/><path d="M359.0 102.0 Q326.3 97.8 302.6 149.5 Q329.7 107.2 359.0 102.0 Z"/><path d="M359.0 102.0 Q388.3 107.2 415.4 149.5 Q391.7 97.8 359.0 102.0 Z"/><path d="M33.8 262 Q36.0 207.0 26.2 152 L29.8 152 Q40.9 207.0 42.2 262 Z"/><path d="M28.0 152.0 Q-1.7 133.1 -27.1 167.5 Q-2.9 140.0 28.0 152.0 Z"/><path d="M28.0 152.0 Q1.6 117.9 -23.6 144.2 Q-2.4 123.7 28.0 152.0 Z"/><path d="M28.0 152.0 Q20.1 118.2 7.9 130.3 Q13.8 121.2 28.0 152.0 Z"/><path d="M28.0 152.0 Q38.2 119.0 40.3 127.4 Q31.4 117.2 28.0 152.0 Z"/><path d="M28.0 152.0 Q56.8 121.1 76.3 139.9 Q52.3 115.7 28.0 152.0 Z"/><path d="M28.0 152.0 Q58.9 138.9 82.8 165.6 Q57.4 132.1 28.0 152.0 Z"/><path d="M28.0 152.0 Q29.7 125.2 24.8 132.1 Q22.8 125.8 28.0 152.0 Z"/><path d="M28.0 152.0 Q5.1 149.1 -11.5 185.3 Q7.5 155.6 28.0 152.0 Z"/><path d="M28.0 152.0 Q48.5 155.6 67.5 185.3 Q50.9 149.1 28.0 152.0 Z"/></g><path class="dune" d="M0 266 C80 256 160 262 240 270 C300 276 350 266 400 264 V300 H0 Z"/></svg>
@@ -272,10 +272,10 @@
   </div>
 </div>
 
-<script src="praytimes.js?v=24"></script>
-<script src="qrcode.js?v=24"></script>
-<script src="skyfx.js?v=24"></script>
-<script src="extras.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="praytimes.js?v=25"></script>
+<script src="qrcode.js?v=25"></script>
+<script src="skyfx.js?v=25"></script>
+<script src="extras.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
