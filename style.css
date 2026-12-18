@@ -1,5 +1,5 @@
 /* خط «AF Lifta»: يُقرأ من ملف الخط داخل مجلد fonts، وإذا ما وُجد يرجع للمراعي */
-@font-face { font-family: 'AF Lifta'; src: local('AF Lifta'), url(fonts/AF-Lifta.woff2) format('woff2'), url(fonts/AF-Lifta.woff) format('woff'), url(fonts/AF-Lifta.ttf) format('truetype'), url(fonts/AF-Lifta.otf) format('opentype'); font-display: swap; }
+@font-face { font-family: 'AF Lifta'; src: local('Lifta swash v3'), url(fonts/AF-Lifta.woff) format('woff'), url(https://cerulean-liger-fd3035.netlify.app/fonts/lifta-swash-v3.woff) format('woff'); font-weight: 100 900; font-display: swap; unicode-range: U+0600-065F, U+066E-06EF, U+06FA-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 @font-face { font-family: 'Almarai'; font-weight: 300; src: url(fonts/Almarai-300.ttf) format('truetype'); }
 @font-face { font-family: 'Almarai'; font-weight: 400; src: url(fonts/Almarai-400.ttf) format('truetype'); }
 @font-face { font-family: 'Almarai'; font-weight: 700; src: url(fonts/Almarai-700.ttf) format('truetype'); }
