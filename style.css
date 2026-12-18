@@ -308,3 +308,41 @@ html, body {
 #stage.night .sec { font-size: 90px; }
 #stage.night .next-name { font-size: 110px; }
 #stage.night .next-count { font-size: 96px; }
+
+/* ===== بطاقة «اليوم» ===== */
+.today {
+  flex: 0 1 auto; max-width: 760px; align-self: center; margin-inline: auto;
+  display: flex; align-items: center; gap: 16px; padding: 14px 28px 14px 32px;
+  background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 999px;
+  font-size: 30px; font-weight: 700; line-height: 1.4; white-space: nowrap; overflow: hidden;
+  transition: opacity .6s;
+}
+.today[hidden] { display: none; }
+.today.fade { opacity: 0; }
+.today .ti { flex: none; width: 38px; height: 38px; color: var(--color-accent); display: flex; }
+.today .ti svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.today .tt { overflow: hidden; text-overflow: ellipsis; }
+.today.gold { border-color: var(--color-accent); }
+.today.warn .ti { color: var(--color-danger, #E06A63); }
+.fc { display: none; }
+#stage.night .today:not(.gold) { display: none; }
+
+/* ===== احتفال الهدف ===== */
+.goal {
+  position: absolute; inset: 0; z-index: 15; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(900px 600px at 50% 50%, rgba(10,14,30,.82), rgba(5,8,15,.94));
+  animation: goalIn .5s ease-out both;
+}
+.goal.out { animation: goalOut 1s ease-in both; }
+@keyframes goalIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes goalOut { to { opacity: 0; } }
+.goal-in { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; animation: goalPop .7s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes goalPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.goal-in img { width: 220px; height: 220px; object-fit: contain; filter: drop-shadow(0 0 40px rgba(255,255,255,.25)); }
+.goal-word { font-size: 170px; font-weight: 800; line-height: 1.2; color: #F2C27B; text-shadow: 0 0 60px rgba(242,194,123,.5); }
+.goal-team { font-size: 64px; font-weight: 800; color: #fff; }
+.goal-score { display: flex; align-items: center; gap: 36px; font-size: 50px; font-weight: 700; color: rgba(255,255,255,.8); margin-top: 10px; }
+.goal-score b { font-size: 96px; color: #fff; direction: ltr; font-variant-numeric: tabular-nums; }
+.goal-conf i { position: absolute; top: -30px; width: 14px; height: 26px; border-radius: 3px; animation: conf linear both; }
+@keyframes conf { to { top: 1120px; transform: rotate(720deg) translateX(80px); } }

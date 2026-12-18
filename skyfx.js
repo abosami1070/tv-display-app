@@ -4,7 +4,8 @@
   'use strict';
   const W = 1920, H = 1080;
   let cv, g, running = false, last = 0, raf = 0;
-  const st = { on: true, stars: 1, day: 0, horizon: 640, wx: 'clear' };
+  const st = { on: true, stars: 1, day: 0, horizon: 640, wx: 'clear', dust: false };
+  let motes = [];
 
   // نوع الطقس من رمز Open-Meteo
   function kind(code) {
@@ -79,7 +80,7 @@
     if (cloudKind !== st.wx) { setupClouds(); setupDrops(); }
     g.clearRect(0, 0, W, H);
     const night = st.stars, now = t / 1000;
-    const clearSky = !rainy && st.wx !== 'cloudy';
+    const clearSky = !rainy && st.wx !== 'cloudy' && !st.dust;
 
     // نجوم تتلألأ
     if (night > .05) {
@@ -109,6 +110,19 @@
       g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(tx, ty); g.stroke();
       return true;
     });
+    // غبار: سماء رملية وذرات تمشي مع الريح
+    if (st.dust) {
+      const gr = g.createLinearGradient(0, 0, 0, st.horizon + 40);
+      gr.addColorStop(0, 'rgba(150,118,80,.42)'); gr.addColorStop(1, 'rgba(214,170,112,.62)');
+      g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, W, st.horizon + 40);
+      if (!motes.length) for (let i = 0; i < 140; i++) motes.push({ x: rnd() * W, y: rnd() * (st.horizon + 30), r: .8 + rnd() * 2, v: 40 + rnd() * 90, a: .15 + rnd() * .35 });
+      g.fillStyle = '#E8CFA2';
+      for (const m of motes) {
+        m.x += m.v * dt; m.y += Math.sin((now + m.x) * .01) * .15;
+        if (m.x > W + 5) { m.x = -5; m.y = rnd() * (st.horizon + 30); }
+        g.globalAlpha = m.a; g.beginPath(); g.arc(m.x, m.y, m.r, 0, 6.283); g.fill();
+      }
+    }
     // غيم ثقيل: السماء تصير رمادية
     const gray = { cloudy: .3, drizzle: .32, rain: .42, storm: .5 }[st.wx] || 0;
     if (gray) {

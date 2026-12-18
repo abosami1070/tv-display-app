@@ -105,7 +105,7 @@
     iq_fajr: 25, iq_dhuhr: 20, iq_asr: 20, iq_maghrib: 10, iq_isha: 20, h24: false, theme: 'horizon', weather: true, league: 'ksa.1',
     adj_fajr: 0, adj_sunrise: 0, adj_dhuhr: 0, adj_asr: 0, adj_maghrib: 0, adj_isha: 0,
     zoom: 100, adhanScreen: true, sound: true, prayScreen: 0, // شاشة الصلاة مطفأة افتراضياً للبيت
-    fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true, nightMode: true, skyFx: true,
+    fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true, nightMode: true, skyFx: true, events: '',
     news: 'أهلاً وسهلاً بكم\nلا تنسوا أذكار الصباح والمساء\nتقدرون تغيّرون هالتذكيرات من الجوال: اضغطوا OK في الريموت',
   };
 
@@ -150,6 +150,7 @@
   // تجربة الطقس من الرابط: ‎?wx=rain‎ أو storm أو cloudy أو partly أو clear
   const URL_WX = new URLSearchParams(location.search).get('wx');
   let wxCode = null;
+  const wx = { rainToday: 0, dust: false, days: [] };
   const URL_ZOOM = (() => { const z = parseInt(new URLSearchParams(location.search).get('zoom'), 10); return z >= 30 && z <= 150 ? z : 0; })();
   // zoom: حجم العرض بالنسبة المئوية لتعويض الشاشات اللي تكبّر الصورة (مثل بعض المتصفحات والتلفزيونات)
   function fit(zoom) {
@@ -343,27 +344,61 @@
     st.style.setProperty('--horizon', H + 'px');
     const arc = (fr, el) => {
       el.style.left = (1780 - fr * 1640) + 'px';
-      el.style.top = (H - 40 - Math.sin(Math.PI * fr) * (H - 220)) + 'px';
+      el.style.top = (H - 40 - Math.pow(Math.sin(Math.PI * fr), .45) * (H - 230)) + 'px';
     };
     if (window.SkyFx) {
       const stars = a[2] + (b[2] - a[2]) * f;
       const wk = URL_WX || SkyFx.kind(wxCode);
-      SkyFx.set({ on: !!cfg.skyFx, stars, day: 1 - Math.min(1, stars * 1.2), horizon: H, wx: wk });
+      SkyFx.set({ on: !!cfg.skyFx, stars, day: 1 - Math.min(1, stars * 1.2), horizon: H, wx: wk === 'dust' ? 'clear' : wk, dust: wx.dust || URL_WX === 'dust' });
       // مع الغيم والمطر: النجوم والقمر يختفون خلف السحاب
-      const over = /cloudy|drizzle|rain|storm/.test(wk);
+      const over = /cloudy|drizzle|rain|storm|dust/.test(wk) || wx.dust;
       st.style.setProperty('--stars', (stars * (over ? .15 : 1)).toFixed(3));
       st.dataset.over = over ? '1' : '';
     }
     const sun = $('hzSun'), moon = $('hzMoon');
+    // شكل القمر حسب عمره الحقيقي، ويميل للجهة اللي فيها الشمس
+    const age = Extras.moonAge(now), mp = Extras.moonPath(age);
+    $('hzMoonLit').setAttribute('d', mp.d);
+    moon.style.transform = 'rotate(' + (age < 14.77 ? 115 : -115) + 'deg)';
+    const moonVis = mp.lit > .03;
     if (t >= P.sunrise - 10 && t <= P.maghrib + 10) {
       arc((t - P.sunrise) / (P.maghrib - P.sunrise), sun);
       sun.style.opacity = 1; moon.style.opacity = 0;
     } else {
       const tt = t >= P.maghrib ? t - P.maghrib : t + 1440 - P.maghrib;
       arc(Math.min(1, tt / (P.fajr + 1440 - P.maghrib)), moon);
-      moon.style.opacity = .95; sun.style.opacity = 0;
+      moon.style.opacity = moonVis ? .95 : 0; sun.style.opacity = 0;
     }
   }
+  // ===== بطاقة «اليوم»: تذكيرات حسب الوقت والمناسبة =====
+  let todayKey = '', todayItems = [], todayIdx = 0;
+  function updateToday(now, c) {
+    const key = now.getHours() + ':' + now.getMinutes() + '|' + cfg.events + '|' + cfg.city;
+    if (key === todayKey) return;
+    todayKey = key;
+    const P = {}; c.list.forEach(p => { P[p.key] = p.time; });
+    const fmt = d => { const h = hmParts(d.getHours(), d.getMinutes()); return h.t + ' ' + h.ap; };
+    const items = Extras.todayItems(now, P, { fmt, events: cfg.events, dust: wx.dust || URL_WX === 'dust', rainToday: wx.rainToday });
+    const sig = JSON.stringify(items.map(i => i.text));
+    if (sig === JSON.stringify(todayItems.map(i => i.text))) return;
+    todayItems = items; todayIdx = 0;
+    $('today').hidden = !items.length;
+    showToday();
+  }
+  function showToday() {
+    const it = todayItems[todayIdx % (todayItems.length || 1)];
+    if (!it) return;
+    $('todayIcon').innerHTML = it.icon;
+    $('todayText').textContent = it.text;
+    $('today').className = 'today' + (it.tone ? ' ' + it.tone : '');
+  }
+  setInterval(() => {
+    if (todayItems.length < 2) return;
+    const el = $('today');
+    el.classList.add('fade');
+    setTimeout(() => { todayIdx++; showToday(); }, 600);
+  }, 9000);
+
   // خط اليوم: كم مشى الوقت بين الصلوات
   function updateTrack(now, list) {
     const fill = $('pfill'); if (!fill) return;
@@ -421,6 +456,7 @@
 
     updateTrack(now, c.list);
     updateSky(now, c);
+    updateToday(now, c);
 
     const box = $('nextBox');
     if (iqamaFor) {
@@ -431,7 +467,8 @@
       $('nextSub').textContent = 'إقامة الصلاة في المسجد';
     } else {
       box.classList.remove('iqama');
-      $('nextLabel').textContent = next && next.key === 'sunrise' ? 'الشروق بعد' : 'الصلاة القادمة';
+      $('nextLabel').textContent = next && next.key === 'sunrise' ? 'الشروق بعد'
+        : next && next.key === 'maghrib' && isRamadan(now) ? 'الإفطار بعد' : 'الصلاة القادمة';
       $('nextName').textContent = nextName;
       $('nextCount').textContent = countdown(nextTime - now);
       const np = hmParts(nextTime.getHours(), nextTime.getMinutes());
@@ -446,13 +483,27 @@
     clearTimeout(weatherTimer);
     if (!cfg.weather && cfg.theme !== 'horizon') { $('weather').hidden = true; return; }
     const c = CITIES[cfg.city] || CITIES[0];
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] + '&current=temperature_2m,weather_code')
+    // الغبار من خدمة جودة الهواء (PM10 فوق 150 أو غبار فوق 100 ميكروغرام)
+    fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + c[1] + '&longitude=' + c[2] + '&current=pm10,dust')
+      .then(r => r.json())
+      .then(j => { wx.dust = (j.current.pm10 || 0) > 150 || (j.current.dust || 0) > 100; todayKey = ''; })
+      .catch(() => { /* تجاهل */ });
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] + '&current=temperature_2m,weather_code' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4')
       .then(r => r.json())
       .then(j => {
         $('temp').textContent = Math.round(j.current.temperature_2m);
         $('wdesc').textContent = WEATHER[j.current.weather_code] || '';
         $('weather').hidden = !cfg.weather;
         wxCode = j.current.weather_code;
+        const dl = j.daily || {};
+        wx.rainToday = (dl.precipitation_probability_max || [])[0] || 0;
+        wx.days = (dl.time || []).slice(1, 4).map((t, i) => ({
+          day: fmtWeekday.format(new Date(t + 'T12:00:00')),
+          code: dl.weather_code[i + 1], max: Math.round(dl.temperature_2m_max[i + 1]), min: Math.round(dl.temperature_2m_min[i + 1]),
+        }));
+        $('fc').innerHTML = wx.days.map(d => '<div class="fd"><span class="fdn">' + esc(d.day) + '</span><span class="fdt">' + d.max + '° <small>' + d.min + '°</small></span><span class="fdw">' + esc(WEATHER[d.code] || '') + '</span></div>').join('');
+        todayKey = '';
       })
       .catch(() => { $('weather').hidden = true; });
     weatherTimer = setTimeout(loadWeather, 30 * 60 * 1000);
@@ -552,6 +603,26 @@
     return fmtWeekday.format(date);
   }
   let lastScores = [];
+  // احتفال لما يسجّل فريق من فرقك المفضلة
+  const goalSeen = {};
+  function detectGoals(list, favs) {
+    list.forEach(m => {
+      if (m.state === 'pre') return;
+      const hs = parseInt(m.hs, 10) || 0, as = parseInt(m.as, 10) || 0;
+      const prev = goalSeen[m.id];
+      goalSeen[m.id] = { hs, as };
+      if (!prev || m.state !== 'in') return;
+      const side = hs > prev.hs && favs.includes(m.homeId) ? 'home' : as > prev.as && favs.includes(m.awayId) ? 'away' : '';
+      if (!side || cfg.goalFx === false) return;
+      Extras.celebrate({ team: side === 'home' ? m.home : m.away, logo: side === 'home' ? m.homeLogo : m.awayLogo, home: m.home, away: m.away, hs, as });
+    });
+  }
+  // تجربة الاحتفال من الرابط: ‎?goal=1‎
+  if (new URLSearchParams(location.search).get('goal')) setTimeout(() => {
+    const m = lastScores.find(x => x.state !== 'pre') || lastScores[0];
+    Extras.celebrate(m ? { team: m.home, logo: m.homeLogo, home: m.home, away: m.away, hs: (parseInt(m.hs, 10) || 0) + 1, as: parseInt(m.as, 10) || 0 }
+      : { team: 'فريقك', home: 'فريقك', away: 'الخصم', hs: 1, as: 0 });
+  }, 6000);
   function loadScores() {
     clearTimeout(scoresTimer);
     const favs = favIds().map(String);
@@ -586,7 +657,7 @@
               homeLogo: h.team.logo, awayLogo: a.team.logo,
               main: !!cfg.fav && (h.team.id === String(cfg.fav) || a.team.id === String(cfg.fav)),
               fav: favs.includes(h.team.id) || favs.includes(a.team.id),
-              hs: h.score, as: a.score, state: st.state, date: new Date(ev.date),
+              id: ev.id, hs: h.score, as: a.score, state: st.state, date: new Date(ev.date),
               clock: ev.status.displayClock, half: st.name === 'STATUS_HALFTIME',
               postponed: st.name === 'STATUS_POSTPONED',
             };
@@ -599,6 +670,7 @@
         // من البطولة المختارة: أقرب 10 مباريات قادمة فقط حتى ما يطول الشريط
         const upcoming = list.filter(m => m.day > 0 && !m.fav).sort((x, y) => x.date - y.date).slice(10);
         const shown = list.filter(m => !upcoming.includes(m));
+        detectGoals(list, favs);
         lastScores = shown; showScores(shown);
         // كل دقيقة أثناء المباريات، وإلا كل 10 دقائق
         scoresTimer = setTimeout(loadScores, shown.some(m => m.state === 'in') ? 60000 : 600000);
@@ -678,7 +750,7 @@
   // نرسل للتطبيق الإعدادات اللي تقدر صفحة الجوال تعدّلها
   function syncBridge() {
     if (!hasBridge()) return;
-    const out = { name: cfg.name, news: cfg.news, alerts: !!cfg.alerts, bgPrayer: !!cfg.bgPrayer, teams: FAV_OPTS };
+    const out = { name: cfg.name, news: cfg.news, events: cfg.events || '', alerts: !!cfg.alerts, bgPrayer: !!cfg.bgPrayer, teams: FAV_OPTS };
     FAV_KEYS.forEach(k => { out[k] = cfg[k] || 0; });
     IQ_KEYS.forEach(k => { out['iq_' + k] = cfg['iq_' + k]; });
     PKEYS.forEach(k => { out['adj_' + k] = cfg['adj_' + k] || 0; });
@@ -693,6 +765,7 @@
     const next = Object.assign({}, cfg);
     if (typeof d.name === 'string') next.name = d.name.trim().slice(0, 40);
     if (typeof d.news === 'string') next.news = d.news.slice(0, 4000);
+    if (typeof d.events === 'string') next.events = d.events.slice(0, 2000);
     FAV_KEYS.forEach(k => { if (d[k] === 0 || (Number.isInteger(d[k]) && TEAMS_BY_ID[d[k]])) next[k] = d[k]; });
     if (typeof d.alerts === 'boolean') next.alerts = d.alerts;
     if (typeof d.bgPrayer === 'boolean') next.bgPrayer = d.bgPrayer;
@@ -795,13 +868,14 @@
     draft = Object.assign({}, cfg);
     $('fName').value = draft.name;
     $('fNews').value = draft.news;
+    $('fEvents').value = draft.events || '';
     for (const id in CHOICES) showChoice(id);
     renderRemoteBox();
     renderAlertsNote();
     renderUpdNote();
     const vv = window.visualViewport;
     $('dbg').textContent = 'مقاس الصفحة: ' + innerWidth + '×' + innerHeight + (vv ? ' · ' + Math.round(vv.width) + '×' + Math.round(vv.height) + ' ×' + vv.scale.toFixed(2) : '') +
-      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 2.2' +
+      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 2.3' +
       ' · خط لفتا: ' + (document.fonts && document.fonts.check ? (document.fonts.check('40px "AF Lifta"', 'بيت') ? 'محمّل' : 'غير محمّل') : 'غير معروف');
     $('settings').hidden = false;
     focusIdx = 0; setFocus();
@@ -837,6 +911,7 @@
   function doSave() {
     draft.name = $('fName').value.trim();
     draft.news = $('fNews').value;
+    draft.events = $('fEvents').value.split('\n').map(x => x.trim()).filter(Boolean).join('\n').slice(0, 2000);
     const wasOn = wantsOverlay(cfg);
     cfg = draft; save(); closeSettings(); applyAll();
     // نطلب الإذن لما تنفعل التنبيهات، أو أول حفظ لو كانت مفعّلة من البداية

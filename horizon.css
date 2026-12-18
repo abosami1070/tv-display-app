@@ -169,3 +169,26 @@
 
 #stage[data-over="1"] .hz-moon { opacity: .25 !important; }
 #stage[data-over="1"] .hz-sun { opacity: .35 !important; }
+
+/* بطاقة «اليوم» في أفق */
+[data-theme="horizon"] .today { background: var(--glass); border-color: var(--glass-line); backdrop-filter: blur(14px); color: var(--color-ink); text-shadow: none; }
+[data-theme="horizon"] .today.gold { border-color: rgba(242,194,123,.75); box-shadow: 0 0 30px rgba(242,194,123,.18); }
+[data-theme="horizon"] .today .ti { color: var(--color-primary); }
+
+/* الطقس مع توقعات ثلاث أيام */
+[data-theme="horizon"] .weather { flex-direction: row; gap: 22px; padding-inline: 22px; }
+[data-theme="horizon"] .wnow { display: flex; flex-direction: column; align-items: center; }
+[data-theme="horizon"] .fc { display: flex; gap: 18px; border-inline-start: 1px solid var(--glass-line); padding-inline-start: 20px; }
+[data-theme="horizon"] .fc:empty { display: none; }
+.fd { display: flex; flex-direction: column; align-items: center; line-height: 1.3; min-width: 74px; }
+.fdn { font-size: 20px; color: var(--color-ink-muted); }
+.fdt { font-size: 26px; font-weight: 700; }
+.fdt small { font-size: 20px; font-weight: 400; color: var(--color-ink-muted); }
+.fdw { font-size: 17px; color: var(--color-ink-muted); white-space: nowrap; }
+
+/* القمر بأطواره */
+.hz-moon .moon-dark { fill: rgba(245,233,201,.07); }
+.hz-moon .moon-lit { fill: currentColor; }
+.hz-moon { transition: left 60s linear, top 60s linear, opacity 3s, transform 1s; }
+
+[data-theme="horizon"] #stage > .goal { position: absolute; z-index: 15; }
