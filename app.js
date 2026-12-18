@@ -801,7 +801,8 @@
     renderUpdNote();
     const vv = window.visualViewport;
     $('dbg').textContent = 'مقاس الصفحة: ' + innerWidth + '×' + innerHeight + (vv ? ' · ' + Math.round(vv.width) + '×' + Math.round(vv.height) + ' ×' + vv.scale.toFixed(2) : '') +
-      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 1.13';
+      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 2.2' +
+      ' · خط لفتا: ' + (document.fonts && document.fonts.check ? (document.fonts.check('40px "AF Lifta"', 'بيت') ? 'محمّل' : 'غير محمّل') : 'غير معروف');
     $('settings').hidden = false;
     focusIdx = 0; setFocus();
   }
