@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>شاشة المعلومات</title>
 <meta name="claude:search" content="شاشة معلومات عربية لتلفزيون البيت تعرض الساعة والتاريخ الهجري والميلادي ومواقيت الصلاة بطريقة أم القرى مع عدّاد للصلاة القادمة وإقامة مسجد الحي، وشاشة تنبيه عند الأذان، وشريط تذكيرات عائلية، والطقس ونتائج المباريات. تُدار بالريموت أو من الجوال برمز QR.">
-<link rel="stylesheet" href="style.css?v=23">
-<link rel="stylesheet" href="themes.css?v=23">
-<link rel="stylesheet" href="horizon.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="themes.css?v=24">
+<link rel="stylesheet" href="horizon.css?v=24">
 </head>
 <body>
 <div id="stage">
@@ -233,6 +233,10 @@
         <label>تنبيه الأهداف والبطاقات الحمراء ونهاية الشوط والمباراة لكل فرقك</label>
         <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
       </div>
+      <div class="row" data-kind="choice" id="fBgSound" tabindex="0">
+        <label>صوت التنبيهات: هتاف الجمهور للهدف، وصافرة الحكم، ونغمة للبطاقة الحمراء</label>
+        <div class="choice"><span class="arr">▸</span><span class="val"></span><span class="arr">◂</span></div>
+      </div>
       <p class="alerts-note" id="alertsNote"></p>
       <div class="actions inline-actions"><button class="btn" id="btnTest">عرض تنبيه تجريبي</button></div>
       <h3 class="sec-title">تحديث التطبيق</h3>
@@ -268,10 +272,10 @@
   </div>
 </div>
 
-<script src="praytimes.js?v=23"></script>
-<script src="qrcode.js?v=23"></script>
-<script src="skyfx.js?v=23"></script>
-<script src="extras.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="praytimes.js?v=24"></script>
+<script src="qrcode.js?v=24"></script>
+<script src="skyfx.js?v=24"></script>
+<script src="extras.js?v=24"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

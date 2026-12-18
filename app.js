@@ -105,7 +105,7 @@
     iq_fajr: 25, iq_dhuhr: 20, iq_asr: 20, iq_maghrib: 10, iq_isha: 20, h24: false, theme: 'horizon', weather: true, league: 'ksa.1',
     adj_fajr: 0, adj_sunrise: 0, adj_dhuhr: 0, adj_asr: 0, adj_maghrib: 0, adj_isha: 0,
     zoom: 100, adhanScreen: true, sound: true, prayScreen: 0, // شاشة الصلاة مطفأة افتراضياً للبيت
-    fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgPrayer: true, nightMode: true, skyFx: true, events: '',
+    fav: 0, fav2: 0, fav3: 0, fav4: 0, fav5: 0, alerts: true, bgSound: 'high', bgPrayer: true, nightMode: true, skyFx: true, events: '',
     news: 'أهلاً وسهلاً بكم\nلا تنسوا أذكار الصباح والمساء\nتقدرون تغيّرون هالتذكيرات من الجوال: اضغطوا OK في الريموت',
   };
 
@@ -725,6 +725,7 @@
     try {
       TvBridge.setWatcher(!!(cfg.alerts && favs.length), favs.join(','), cfg.fav ? String(cfg.fav) : '',
         JSON.stringify(TEAMS_BY_ID), !!cfg.bgPrayer, JSON.stringify(prayer));
+      if (TvBridge.setSound) TvBridge.setSound(cfg.bgSound || 'high');
     } catch (e) { /* تجاهل */ }
   }
   const wantsOverlay = c => !!((c.alerts && favIds(c).length) || c.bgPrayer);
@@ -857,6 +858,7 @@
     fFav5: { key: 'fav5', opts: FAV_OPTS },
     fBgPrayer: { key: 'bgPrayer', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
     fAlerts: { key: 'alerts', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
+    fBgSound: { key: 'bgSound', opts: [['high', 'عالي'], ['low', 'هادئ'], ['off', 'بدون صوت']] },
     fNight: { key: 'nightMode', opts: [[true, 'تلقائي'], [false, 'إيقاف']] },
     fSkyFx: { key: 'skyFx', opts: [[true, 'تشغيل'], [false, 'إيقاف']] },
     fWeather: { key: 'weather', opts: [[true, 'إظهار'], [false, 'إخفاء']] },
@@ -866,6 +868,7 @@
 
   function openSettings() {
     draft = Object.assign({}, cfg);
+    $('fBgSound').hidden = !(hasBridge() && TvBridge.setSound); // الصوت يعمل داخل تطبيق التلفزيون فقط
     $('fName').value = draft.name;
     $('fNews').value = draft.news;
     $('fEvents').value = draft.events || '';
@@ -875,7 +878,7 @@
     renderUpdNote();
     const vv = window.visualViewport;
     $('dbg').textContent = 'مقاس الصفحة: ' + innerWidth + '×' + innerHeight + (vv ? ' · ' + Math.round(vv.width) + '×' + Math.round(vv.height) + ' ×' + vv.scale.toFixed(2) : '') +
-      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 2.3' +
+      ' · كثافة ' + devicePixelRatio + ' · تكبير ' + (URL_ZOOM || cfg.zoom || 100) + '% · إصدار 2.4' +
       ' · خط لفتا: ' + (document.fonts && document.fonts.check ? (document.fonts.check('40px "AF Lifta"', 'بيت') ? 'محمّل' : 'غير محمّل') : 'غير معروف');
     $('settings').hidden = false;
     focusIdx = 0; setFocus();
